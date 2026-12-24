@@ -161,3 +161,16 @@ export function pressScene(g, a, r) { const F = g.oldFoe, P = PRESS[g.org]; if (
     [{ t: '忍下，什么也不说', fx: { mood: -3, press: 'bow', th: [`在${F.n}跟前低过一回头`] }, play: [['act', 'me', 'bow'], nar('你低了头。低头的时候，你看见自己的鞋尖上有泥，看了很久。')] },
       { t: '顶他一句', om: '要吃亏', fx: { mood: 1, rep: 1, hurt: { me: 2 }, press: 'talk', th: [`顶过${F.n}一句，吃了亏`] }, play: [['act', 'me', 'point'], ['act', 'n1', 'laugh'], ['shake'], ['act', 'me', 'hurt'], nar('你说了一句。他笑了一下，没有答话。动手的是他身后的人。')] },
       { t: '不说话，把他的脸记下来', fx: { mood: -1, press: 'mark', th: [`记住了${F.n}的脸`] }, play: [['act', 'me', 'idle'], ['wait', .8], nar('你看了他三息。他觉出来了，回看了你一眼，没有当回事。')] }], `${job}${F.n}当众压了你一头`); }
+
+// —— 寿终前的最后一夜：账本之前先有一场戏 ——
+export function lastScene(g, r = Math.random, motif = '') { const me = g.chars.me, cult = me.realm >= 1, L = Object.values(g.chars).filter((c) => c.id !== 'me' && c.st === 'here' && c.age >= 8).sort((x, y) => (y.love || 0) - (x.love || 0)), a = L[0], b = L[1], ta = (c) => (c.f ? '她' : '他'), n = (g.mainDone || []).length, road = !!g.way, D9 = '零一二三四五六七八九', yr = (x) => x < 10 ? D9[x] : x < 100 ? (x < 20 ? '' : D9[x / 10 | 0]) + '十' + (x % 10 ? D9[x % 10] : '') : x < 1000 ? D9[x / 100 | 0] + '百' + (x % 100 ? (x % 100 < 10 ? '零' + D9[x % 10] : D9[(x % 100) / 10 | 0] + '十' + (x % 10 ? D9[x % 10] : '')) : '') : String(x);
+  const end = [['wait', .6], nar(pk(['后半夜，灯花爆了一下。没有人去剪。', '鸡叫头遍的时候，屋里很静。', '天快亮的时候起了一点风，把窗纸吹得响了两声。'], r)), ['act', 'me', 'dead']];
+  return S('最后一夜', road ? 'inn' : 'home', '夜', [a && { id: a.id, pos: 'R' }, b && { id: b.id, pos: 'B' }].filter(Boolean), [['act', 'me', 'lie'],
+    nar(road ? '这几天你走不动了，在路边一间客店里住了下来。店家没有催房钱，只是每天多来看一回。' : cult ? '寿元将尽的人，自己是知道日子的。这几天你把屋里的东西归置了一遍，该烧的烧了，该留的贴了条子。' : '这几天你睡得很多。醒着的时候，耳朵比从前灵，院子里谁走过去，你都听得出来。'),
+    ...(motif ? [nar(motif)] : []),
+    ...(a ? [['act', a.id, 'sit'], nar(`${a.name}守在床边，守了几夜了。${ta(a)}以为你睡着的时候，才肯把眼睛闭一会儿。`), say(a.id, pk(['外头的事都好，您不用惦记。', '今天比昨天暖和。', '我在。您要什么，动一动手指就行。'], r))] : [nar('屋里没有别人。灯是你自己点的，油是你自己添的。')]),
+    nar(`你在这世上走了${yr(me.age)}年。${n ? `该了的事，了了${'零一二三四五六七八九'[n] || n}桩。剩下的，留给后来的人。` : '有些事，没有来得及了。'}`)],
+    [a && { t: `叫${a.name}到跟前，说一句话`, fx: { love: { [a.id]: 12 } }, play: [['move', a.id, 'me', 'walk'], ['act', a.id, 'kneel'], nar(`你说得很轻，只有${ta(a)}听得见。${ta(a)}点了头，点了很多下。`), ['act', a.id, 'weep'], ...end] },
+      b && { t: `把${b.name}也叫来，把身后的事交代清楚`, fx: { love: { [a.id]: 5, [b.id]: 5 } }, play: [['move', b.id, 'C', 'walk'], ['act', b.id, 'kneel'], nar('你一样一样地说：什么东西在哪里，欠谁的，谁欠的。说到后来，他们不记了，只是听。'), ...end] },
+      { t: a ? '叫人把窗子推开，看一会儿天' : '自己撑起来，把窗子推开', fx: {}, play: [['act', 'me', 'point'], nar('窗外没有什么好看的。一截墙头，墙头上一点天。你看了很久。'), ...end] },
+      { t: '什么也不说', fx: {}, play: [nar('该说的话，这些年里都说过了。没有说过的，也不必在今晚说。'), ...end] }], '最后一夜', road ? '路边的客店' : ''); }
