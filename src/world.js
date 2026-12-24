@@ -12,6 +12,8 @@ const pk = (l, x) => l[x * l.length | 0];
 const A = [['新君登基不满三年', '老皇帝病着，太子与藩王都在等', '朝里宦官当权', '北边打了败仗，正在加税', '天下承平已久，官府懒散'], ['去年大旱', '连着两年水患', '南边起了瘟', '今年是个丰年，粮贱', '矿上出了事，铁价飞涨', '盐引改了规矩，盐商人人自危'], ['近来地脉不稳，有人说灵气在往西走', '几处灵脉接连枯了', '传说有古修洞府现世', '各宗门都在收徒，像是在备着什么', '有魔修在乡下收走投无路的人'], ['市面上假丹药多了', '路上不太平，镖局生意好', '读书人都往京里去', '逃荒的人一路往南', '牙行里人比货贱', '香料和好瓷器价钱一年比一年高']];
 // 每一世开局生成四条世情：朝局、年景、仙门、市面
 export const seedLore = (seed) => A.map((l, i) => pk(l, hash(seed, 700 + i)));
+// 世情会变：十来年换一回朝局与年景，不让一句话挂一辈子
+export function turnLore(g) { if (!g.lore || g.lore.length < 2) return; for (const i of [0, 1]) { const L = A[i].filter((t) => !g.lore.includes(t)); if (A[i].includes(g.lore[i]) && L.length) g.lore[i] = pk(L, hash(g.day, 91 + i)); } }
 export function addLore(g, t) { t = String(t || '').trim().slice(0, 30); if (!t) return false; g.lore = g.lore || []; if (g.lore.includes(t)) return false; g.lore.push(t); if (g.lore.length > 10) g.lore.splice(4, 1); return true; }
 export const loreDigest = (g) => g.lore && g.lore.length ? '世情：' + g.lore.join('；') : '';
 

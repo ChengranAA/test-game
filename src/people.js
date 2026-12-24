@@ -45,7 +45,7 @@ const NUM = '大二三四五六七八九十'.split('');
 // 旁人怎么称呼他。宋人多以排行相称，官人、娘子、小娘子；明人称相公、老爷、公子、小姐。两朝都不称官为“大人”
 export function call(c, raw) {
   const p = c.p; if (!p) return c.name; if (!raw && c.kn && c.kn.name && c.age >= 13) return c.name; const sur = p.sur || c.name[0], cls = clsOf(c.job), m = p.base === 'ming', a = c.age, f = c.f;
-  if (c.realm >= 2) return c.realm >= 3 ? `${sur}真人` : f ? `${sur}仙子` : `${sur}仙师`;
+  if (c.realm >= 2) return c.realm >= 4 ? `${sur}老祖` : c.realm >= 3 ? `${sur}真人` : f ? `${sur}仙子` : `${sur}仙师`;
   if (cls === '修') return c.realm >= 3 ? '真人' : c.realm >= 1 ? (f ? '仙子' : '道友') : '小道友'; if (cls === '僧道') return /僧|尼/.test(c.job) ? '师父' : c.job === '巫女' ? '巫娘子' : c.job === '道童' ? '小道童' : c.job === '观主' ? '观主' : '道长';
   if (a < 13) return f ? '小丫头' : '小哥儿'; if (cls === '官') return c.job === '县令' ? (m ? '县尊' : '知县相公') : m ? `${sur}老爷` : `${sur}官人`;
   if (f) return a >= 55 ? `${sur}婆婆` : cls === '绅' && a < 22 ? (m ? `${sur}小姐` : `${sur}小娘子`) : a < 20 ? `${NUM[p.rank - 1]}姐` : `${sur}${NUM[p.rank - 1]}娘`;

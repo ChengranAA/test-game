@@ -66,7 +66,7 @@ export function opening(g, r = Math.random) {
 // —— 身后小传：一世过完，不报数字，只写这个人 ——
 // 要紧的戏（长线、主线）演完，把选中的那一段里最后一句旁白记下来，小传就从这些句子里取
 export function markScene(g, sc, ch) { if (!sc || !/^arc:|^open$|^fate$/.test(sc.seed || '')) return; const nar = [...(ch.play || [])].reverse().find((b) => b[0] === 'nar' && b[1]), t = nar ? String(nar[1]) : String(sc.note || ''); if (!t) return; if (sc.seed === 'open') { const w = sc.play.filter((b) => b[0] === 'nar')[2]; if (w) g.why = String(w[1]); return; } const fin = (x) => /[。！？”…—]$/.test(x) ? x : x + '。'; (g.marks = g.marks || []).push({ d: g.day, k: sc.seed.replace('arc:', ''), n: String(sc.note || sc.t || '').slice(0, 24), t: fin(t.slice(0, 70)), last: sc.seed === 'arc:self' && g.selfDone ? 1 : 0 }); if (g.marks.length > 14) g.marks.splice(1, 1); }
-const CLOSE = ['后来的事，没有人记得了。', '园子后来换了几任主人，都说这里的土好。', '这些事，如今只剩街口的老人偶尔提起，说的也不全对。', ''];
+const CLOSE = ['后来的事，没有人记得了。', '园子后来换了几任主人，都说这里的土好。', '这些事，如今只剩街口的老人偶尔提起，说的也不全对。', '坟在哪里，如今没有人说得准。', '那口井还在用。打水的人不知道是谁挖的。', '县志里有一行提到这个名字，字写错了一个。', '门口那条路后来改了道，旧路上长了树。', ''];
 const WANT3 = { 财: '想攒一份家业', 名: '想让人记住名字', 道: '想求长生', 安: '只想有个地方落脚', 仇: '一直在找一个人算账', 寻: '一直在找一个失散的人', 恩: '惦记着一笔没还的恩情', 游: '想把天下走一遍', 家: '想成个家', 权: '不想再看人脸色', 艺: '想把手艺做到头', 赎: '心里压着一桩旧罪' };
 const WANT_END = { 财: ['末了是攒下了。钱串挂在梁上，够得着，却很少再去数。', '到头也没有攒够，差的那一点，一直差着。'], 名: ['后来方圆百里都知道这个名字。叫的人多了，听着反倒像在叫别人。', '名字到底没有传出这条街。'], 道: ['长生没有求到，只是比旁人多看了许多年的雪。', '长生的门，TA连门槛也没有摸到。'], 安: ['后来真有了一处地方，夜里不闩门也睡得着。', '住了一辈子，夜里还是和衣而卧。'], 仇: ['那个人后来找到了。账是怎么算的，没有旁人在场。', '那个人始终没有找到，账一直记着。'], 寻: ['失散的那个人，后来见着了一面。', '要找的人始终没有音讯。'], 恩: ['那笔恩情后来还上了。还的时候，对方已经不记得。', '那笔恩情欠到了最后。'], 游: ['该走的地方大半走到了，鞋穿坏了许多双。', '最远只到过邻县。'], 家: ['后来屋里添了碗筷，再后来又添了小的。', '碗柜里一直只有一副碗筷。'], 权: ['后来再没有人敢让TA靠边站。街上有人喊老爷，TA愣了一下才应。', '到老见了官差，还是先让到路边。'], 艺: ['那门手艺，TA做到了旁人挑不出毛病的地步。只有一处，TA自己至死觉得不对。', '手艺只算过得去，TA自己知道。'], 赎: ['那桩旧事，TA后来当着人说了出来。说完，天也没有塌。', '那桩旧事跟着TA进了土。'] };
 const DEED = { origin: '', omen: '卦摊上有人给TA算过一句话，TA记了很多年', hunt: 'TA藏过一个被追的人，后来有人来查', feud: '手底下有两个人动过刀，这事闹到了TA跟前', past: '园里来过旧日的故人', court: 'TA同官府打过一场交道', elope: '身边有两个人趁夜走了', back: '下山的弟子后来回来过一趟', rival: '同行里有人同TA较过劲', tax: '官府加过一回捐，TA的名字也在单子上' };
@@ -82,7 +82,7 @@ export function bioLocal(g, end, r = Math.random) {
   const S4 = [spc && `${ta}${me.f ? '嫁' : '娶'}了${spc.name}${kids.length ? `，养大了${cn2(kids.length)}个孩子` : ''}。${spc.st === 'dead' ? spc.name + '走在了前头。' : ''}`, best && `${best.name}${best.love < 0 ? `到最后也没有同${ta}说话` : best.st === 'dead' ? `走在了${ta}前头` : best.st === 'here' && !/客死/.test(String(g.dying)) ? '守到了最后' : `后来走了，${ta}再没有提过`}。`].filter(Boolean).join('');
   const S5 = g.tier >= 2 ? `园子在${ta}手里成了${['', '', '一城一派', '一国'][g.tier]}的根基${own > 1 ? `，舆图上有${cn(own)}处地方归在${ta}名下` : ''}。` : me.realm >= 2 ? `修到了${['', '', '筑基', '金丹', '元婴', '化神', '渡劫'][me.realm]}，还是没有躲过这一天。` : '';
   const th = (g.threads || []).slice(-3)[0], S6 = th && !g.selfDone && !seen.has('origin') ? `${T(th)}——这件事${ta}没有等到下文。` : '';
-  const S7 = `${typeof end === 'string' && end ? end + '，' : ''}终年${cn(me.age)}。${M ? T(M[2]) : ''}${pk(CLOSE, r)}`;
+  const S7 = `${typeof end === 'string' && end ? end + '，' : ''}终年${cn(me.age)}。${M ? T(M[2]) : ''}${((L) => { const c = pk(L.length ? L : CLOSE, r); if (g.book) g.book.closes = [...(g.book.closes || []), c].slice(-5); return c; })(CLOSE.filter((c) => !((g.book && g.book.closes) || []).includes(c)))}`;
   return [S1, S2, S3, S3c, S4, S5, S6, S7].filter(Boolean).join('');
 }
 // 请 AI 写小传时给它的话。极短，一世一回
