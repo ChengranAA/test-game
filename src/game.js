@@ -32,7 +32,7 @@ export class World {
   // —— 场景 ——
   build() { const e = this.e, g = this.g; e.load(world(S.season(g), g.org || 'fan', g.homeSeed || (g.homeSeed = 1 + (Math.random() * 1e6 | 0)))); this.objs = {}; this.sync(); this.life.settle(); const c = this.cam || [10.4, 12.2]; e.camTo(c[0], c[1], Math.max(1, e.W / 250)); }
   sync() { const e = this.e, g = this.g, sn = S.season(g);
-    for (const l of LOTS) { const b = g.bld[l.i], o = this.objs[l.i], k = b ? b.t + b.lv + (b.fire ? 'f' : '') : ''; if (o && o.k === k) continue; if (o) { e.remove(o.o); delete this.objs[l.i]; } if (b) { const [n, a] = mdl(b); this.objs[l.i] = { k, o: e.add(n, l.x, l.y, n === 'farm' ? [sn] : a ? [a] : []) }; } }
+    for (const l of LOTS) { const b = g.bld[l.i], o = this.objs[l.i], k = b ? b.t + b.lv + (b.fire ? 'f' : '') : ''; if (o && o.k === k) continue; if (o) { e.remove(o.o); delete this.objs[l.i]; } if (b) { const [n, a] = mdl(b); this.objs[l.i] = { k, o: e.add(n, l.x, l.y, n === 'farm' ? [sn] : a ? [a] : []) }; } else if (l.kind === 'town' || l.kind === 'field') this.objs[l.i] = { k, o: e.add('sign', l.cx - .45, l.cy - .2) }; }
     const fresh = new Set(), want = new Map([['me', g.chars.me], ...S.here(g).slice(0, 22).map((c) => [c.id, c])]); for (const id of [...e.actors.keys()]) if (!want.has(id)) e.actors.delete(id);
     for (const [id, c] of want) { let a = e.actors.get(id); const L = S.look(c); if (!a) { const [x, y] = this.life.home(c); a = e.actor(id, L, x, y); fresh.add(id); } a.look = L; a.weapon = c.w || null; a.name = c.name; } if (fresh.size) this.life.settle(fresh); }
   // —— 时间 ——
