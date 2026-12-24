@@ -25,7 +25,7 @@ export function genTown(home, seed, LOTS, SPINE, setLot) {
   const dW0 = (x, y) => brook ? polyD(x, y, brook.P) : 99;
   // —— 路：主路从园门口出发，经过村心，从下边出去；再从村心分一条岔路到另一侧 ——
   const S0 = [15.6, 15.6], side = R() < .5 ? 1 : -1, cu = side * (2.5 + R() * 6), cv = 46 + R() * 8, C = [(cv + cu) / 2, (cv - cu) / 2], exits = [[36.6, 36.6], [37, 22 + R() * 10], [22 + R() * 10, 37]], e1 = R() < .55 ? 0 : (side > 0 ? 2 : 1), e2 = e1 === 0 ? (side > 0 ? 1 : 2) : 0;
-  const roadC = (x, y, px, py) => 1 + slopeC(x, y, px, py) + (dW0(x, y) < .8 ? 5 : 0);
+  const roadC = (x, y, px, py) => 1 + slopeC(x, y, px, py) + (dW0(x, y) < 2.2 ? 14 : 0);
   const m1 = astar(S0, C, roadC), m2 = astar(C, exits[e1], roadC), main = chaikin([...m1, ...m2.slice(1)], 2), onMain = (x, y) => polyD(x, y, main) < .6;
   const fork = R() < .8 ? chaikin(astar(C, exits[e2], (x, y, px, py) => (onMain(x, y) ? .35 : 1) * roadC(x, y, px, py)), 2) : null;
   const w = 1.05 + R() * .4, wf = .62, dRoad = (x, y) => Math.min(polyD(x, y, main) - w, fork ? polyD(x, y, fork) - wf : 99);
@@ -72,11 +72,11 @@ export function genTown(home, seed, LOTS, SPINE, setLot) {
   // —— 地面 ——
   const ground = (x, y, X, Y, o) => { if (x < 0 || y < 0 || x > 37.9 || y > 37.9) return null; const { G, D, season, grass, dirt } = o, h = samp(gH, x, y), dr = samp(gR, x, y), df = samp(gF, x, y), dl = samp(gL, x, y), dw = samp(gW, x, y), nz = noise(x * 3, y * 3, 5) - .5;
     const gx = samp(gH, x + .5, y) - samp(gH, x - .5, y), gy = samp(gH, x, y + .5) - samp(gH, x, y - .5), sh = cl(1 + (gx * LX + gy * LY) * 1.5 * cl((x + y - 32.7) / 2.5, 0, 1), .7, 1.28), cf = (h * CN) % 1, c1 = cf < 0 ? cf + 1 : cf, sl = Math.hypot(gx, gy);
-    if (brook) { const W = brook.w; if (dw < W + .45 && dr < w + .3) return mul(0x8a6a48, (Math.floor((x - y + 60) * 3.2) & 1 ? .82 : 1) * (dr > w + .12 ? .6 : .95 + .1 * hash(X, Y))); if (dw < W) return season === 3 ? mul(0xcfe0ea, .9 + .12 * hash(X >> 1, Y)) : mul(0x4f8ea0, (dw > W - .14 ? .7 : .88 + .28 * noise((x - y) * 1.4, (x + y) * 3, 21)) * (hash(X >> 2, Y, 9) > .93 ? 1.3 : 1)); if (dw < W + .2 + nz * .15) return mul(D, .6); }
-    if (dr + nz * .28 < w) { const edge = dr > w - .2, step = c1 < .2 && sl > .1; if (step) return mul(season === 3 ? 0xc6c8cc : 0xa8a297, (c1 < .07 ? 1.12 : c1 < .13 ? .72 : .95) * (.95 + .08 * hash(X, Y)));
+    if (brook) { const W = brook.w; if (dw < W + .18 && dr < w + .22) return mul(0x8a6a48, (Math.floor((x - y + 60) * 3.2) & 1 ? .82 : 1) * (dr > w + .12 ? .6 : .95 + .1 * hash(X, Y))); if (dw < W) return season === 3 ? mul(0xcfe0ea, .9 + .12 * hash(X >> 1, Y)) : mul(0x4f8ea0, (dw > W - .14 ? .7 : .88 + .28 * noise((x - y) * 1.4, (x + y) * 3, 21)) * (hash(X >> 2, Y, 9) > .93 ? 1.3 : 1)); if (dw < W + .2 + nz * .15) return mul(D, .6); }
+    if (dr + nz * .28 < w) { const edge = dr > w - .2, step = false; if (step) return mul(season === 3 ? 0xc6c8cc : 0xa8a297, (c1 < .07 ? 1.12 : c1 < .13 ? .72 : .95) * (.95 + .08 * hash(X, Y)));
       if (style === 'dirt') return dirt(X, Y, mul(D, (Math.abs(dr - w * .45) < .1 ? .82 : edge ? .86 : .97) * sh)); if (style === 'cobble') { const q = hash(Math.floor(x * 3 + (Math.floor(y * 3) & 1) * .5), Math.floor(y * 3), 12); return mul(season === 3 ? 0xb8bcc2 : 0x8f8a80, (edge ? .7 : .8 + .3 * q) * (.95 + .08 * hash(X, Y)) * sh); }
       const a = Math.floor(x * 2), b = Math.floor(y * 2); return mul(season === 3 ? 0xc0c2c6 : 0xa39c8e, ((x * 2 - a) < .12 || (y * 2 - b) < .12 || edge ? .74 : .88 + .2 * hash(a, b)) * (.95 + .08 * hash(X, Y)) * sh); }
-    if (df + nz * .3 < wf || dl + nz * .32 < .4) return c1 < .16 && sl > .14 ? mul(0xa8a297, c1 < .08 ? 1.05 : .72) : dirt(X, Y, mul(D, .93 * sh));
+    if (df + nz * .3 < wf || dl + nz * .32 < .4) return dirt(X, Y, mul(D, .93 * sh));
     for (const b of beds) if (Math.abs(x - b[0]) < b[2] + .12 && Math.abs(y - b[1]) < b[3] + .12) { if (Math.abs(x - b[0]) > b[2] || Math.abs(y - b[1]) > b[3]) return mul(0x6a5238, .8); const row = Math.floor(y * 5.5) & 1; return row ? mul(0x6b4d36, .85 + .15 * hash(X, Y)) : season === 3 ? mul(0xc9d2d8, .9 + .1 * hash(X, Y)) : mul([0x7fb050, 0x5f9a3e, 0xc9a84a][b[4] % 3], (hash(Math.floor(x * 5.5), Math.floor(y * 5.5), 3) > .25 ? 1 : .7) * (.9 + .15 * hash(X, Y))); }
     let worn = 0; for (const l of town) { const d = Math.hypot(x - l.cx, y - l.cy); if (d < 2.6) { worn = Math.max(worn, 1.9 - d + (noise(x * 1.7, y * 1.7, 23) - .5) * 1.1); } } for (const t of houses) { const d = Math.hypot(x - t[0], y - t[1]); if (d < 2) worn = Math.max(worn, 1.5 - d + nz * .8); }
     worn = Math.max(worn, (w + .75 - dr) * 1.2 + nz * .5, (.9 - dl) + nz * .5);
