@@ -30,7 +30,7 @@ function stage(g, sc) { // 上戏：摆人、定地方、演前半场、列选�
   if (process.env.SCENE) say(`〔景 日=${g.day} 季=${'春夏秋冬'[S.season(g)]} at=${sc.at || 'yard'} 戏种=${sc.seed || (sc.ai ? 'AI' : '?')} 站位=${(sc.cast || []).map((k) => `${k.job || (g.chars[k.id] && g.chars[k.id].job) || k.id}@${k.pos || '?'}`).join(',') || '独角'}〕`);
   let won = null; for (const b of sc.play.slice(0, 14)) { if (b[0] === 'battle') won = fight(g, b, m); else beat(g, b, m); }
   st.pend = { sc, map, tmp, won, day0: g.day }; choices(g); }
-function choices(g) { const { sc } = st.pend; say(''); sc.ch.slice(0, 4).forEach((c, i) => { const cost = c.cost || (c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); say(`  ${i + 1}. ${String(c.t).slice(0, 20)}${cost ? `　[${Math.round(cost)} 文${cost > g.coin ? '，钱不够' : ''}]` : ''}${c.om ? `　〈${String(c.om).slice(0, 16)}〉` : ''}`); }); say('（用 pick N 选）'); }
+function choices(g) { const { sc } = st.pend; say(''); sc.ch.slice(0, 4).forEach((c, i) => { const cost = c.cost || (c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); say(`  ${i + 1}. ${String(c.t).slice(0, 30)}${cost ? `　[${Math.round(cost)} 文${cost > g.coin ? '，钱不够' : ''}]` : ''}${c.om ? `　〈${String(c.om).slice(0, 16)}〉` : ''}`); }); say('（用 pick N 选）'); }
 function pick(g, n) { const { sc, map, tmp, day0 } = st.pend, m = (id) => map[id] || id, list = sc.ch.slice(0, 4), ch = list[n - 1]; if (!ch) return say('没有这个选项'); const cost = ch.cost || (ch.fx && ch.fx.coin < 0 ? -ch.fx.coin : 0); if (cost > g.coin && !list.every((c) => (c.cost || (c.fx && c.fx.coin < 0 ? -c.fx.coin : 0)) > g.coin)) return say('钱不够，选不了这个');
   let fx = ch.fx || {}, won = st.pend.won; say(`▶ ${ch.t}`); for (const b of (ch.play || []).slice(0, 8)) { if (b[0] === 'battle') won = fight(g, b, m); else beat(g, b, m); }
   if (won != null && (ch.win || ch.lose)) { for (const b of ((won ? ch.win : ch.lose) || []).slice(0, 14)) beat(g, b, m); fx = { ...fx, ...((won ? ch.fxw : ch.fxl) || {}) }; }
@@ -100,7 +100,7 @@ function cmd(g, c, a) {
 }
 const cmds = rest.join(' ').split(/[;；]/).map((s) => s.trim()).filter(Boolean);
 for (const line of cmds.length ? cmds : ['look']) { const [c, ...a] = line.split(/\s+/);
-  if (c === 'new') { globalThis.__ORG = a[1]; st = { g: S.newGame(), pend: null, ai: Number(a[0]) || 0, aiN: 0 }; st.g.opened = 1; say('　　无名药园。一世一个人，一世一部书。'); stage(st.g, PR.opening(st.g)); continue; }
+  if (c === 'new') { globalThis.__ORG = a[1]; st = { g: S.newGame(st && st.g && st.g.book || undefined), pend: null, ai: Number(a[0]) || 0, aiN: 0 }; st.g.opened = 1; say('　　无名药园。一世一个人，一世一部书。'); stage(st.g, PR.opening(st.g)); continue; }
   if (!st) { say('还没有存档：先用 new'); break; }
   if (c === 'go') await go(st.g); else if (c === 'pick') { if (!st.pend) say('眼下没有要选的'); else pick(st.g, Number(a[0])); } else if (st.pend && !['look', 'people', 'who', 'self', 'bag', 'log'].includes(c)) { say('（戏演到一半，先 pick）'); choices(st.g); } else cmd(st.g, c, a);
   if (st.needOpen) { st.needOpen = 0; const op = PR.opening(st.g), W = (op.play.find((b, i) => i >= 2 && b[0] === 'nar') || [])[1]; stage(st.g, op); } }
