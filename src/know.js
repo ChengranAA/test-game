@@ -13,7 +13,7 @@ export const loveWord = (c) => c.love >= 80 ? '交心' : c.love >= 55 ? '亲近'
 export const ageGuess = (c) => c.age < 13 ? '是个孩子' : c.age < 20 ? '十几岁模样' : c.age < 60 ? `看着${'二三四五'[(c.age / 10 | 0) - 2]}十${c.age % 10 < 4 ? '出头' : c.age % 10 < 7 ? '来岁' : '好几'}` : '上了年纪';
 // 还有哪些可揭开的（返回具体的键，性情与技艺拆到每一项）
 function open(g, c, pool) {
-  const kn = K(c), p = c.p || {}, out = [];
+  const kn = K(c), p = c.p || {}, out = []; if (c.age < 7) return out; if (c.age < 13) pool = pool.filter((x) => x === 'like' || x === 'home' || x === 'age' || x === 'tr');
   for (const k of pool) {
     if (k === 'tr') { const t = c.tr.find((t) => !kn['tr:' + t]); if (t) out.push('tr:' + t); }
     else if (k === 'sk') { const s = Object.keys(SKILLS).sort((a, b) => c.sk[b] - c.sk[a]).find((s) => !kn['sk:' + s]); if (s) out.push('sk:' + s); }
@@ -33,7 +33,7 @@ export function learn(g, c, k) {
   if (k === 'tr' || k === 'sk') { const o = open(g, c, [k])[0]; if (!o) return null; k = o; }
   if (kn[k]) return null;
   if (k.startsWith('tr:')) { const OPP = { 勤勉: '懒散', 懒散: '勤勉', 聪慧: '愚钝', 愚钝: '聪慧' }; if (OPP[k.slice(3)] && kn['tr:' + OPP[k.slice(3)]]) return null; if (!c.tr.includes(k.slice(3)) || (c.age < 16 && ['美', '好酒', '好色', '好赌'].includes(k.slice(3)))) return null; kn[k] = 1; const s = `你看出来了，${n}${TRSAY[k.slice(3)] || '这人' + k.slice(3)}。`; see(c, s, g.day); return s; }
-  if (k.startsWith('sk:')) { const s = k.slice(3); if (!SKILLS[s]) return null; kn[k] = 1; const v = c.sk[s]; const t = v > 70 ? `${n}做起${SKILLS[s]}上的事，旁人只有看的份。` : v > 45 ? `${SKILLS[s]}上的事，交给${n}是放心的。` : v > 25 ? `${n}的${SKILLS[s]}，只算过得去。` : `${SKILLS[s]}上的事，别指望${n}。`; see(c, t, g.day); return t; }
+  if (k.startsWith('sk:')) { const s = k.slice(3); if (!SKILLS[s]) return null; kn[k] = 1; const v = c.sk[s]; const S0 = SKILLS[s], vi = (n.charCodeAt(n.length - 1) + s.length) % 3, t = v > 70 ? [`${n}做起${S0}上的事，旁人只有看的份。`, `论${S0}，这一带找不出第二个${n}。`, `${n}在${S0}上下过苦功，一伸手就看得出来。`][vi] : v > 45 ? [`${S0}上的事，交给${n}是放心的。`, `${n}的${S0}拿得出手。`, `${S0}这一样，${n}是会的，而且不慌。`][vi] : v > 25 ? [`${n}的${S0}，只算过得去。`, `${S0}上，${n}会一点，不多。`, `${n}做${S0}的活，要有人在旁边看着。`][vi] : [`${S0}上的事，别指望${n}。`, `${n}同${S0}这两个字不沾边。`, `让${n}去碰${S0}，是为难人。`][vi]; see(c, t, g.day); return t; }
   if (c.age < 10 && ['want', 'fear', 'secret', 'hate', 'loyal', 'bio', 'hu'].includes(k)) return null;
   const T = { home: p.home && `听口音，${n}是${p.home}人。`, hu: p.hu && `${n}原是${p.hu}${p.deg && p.deg !== '白身' ? '，还有个' + p.deg + '的功名' : ''}。`, age: c.age < 2 ? `${n}还没满周岁。` : c.age < 8 ? `${n}今年${c.age}岁。` : `${n}说，今年${c.age}了。`, want: p.want && `${n}说过一句真话：这辈子只想${WANTS[p.want]}。`, fear: p.fear && `你发觉，${n}怕${p.fear}。`, like: p.like && `一提起${LIKES[p.like]}，${n}话就多。`, hate: p.hate && `${n}见了${LIKES[p.hate]}就皱眉。`, attr: p.gu !== undefined && `处久了，${n}的资质你心里有了数。`, root: p.root !== undefined && `你探过${n}的经脉：${rootName(c)}。`, bio: c.bio && `${n}讲起从前：${c.bio}`, secret: c.secret && `你知道了${n}藏着的事：${c.secret}。`, loyal: `你看明白了，${n}${loyalWord(c)}。` }[k];
   if (!T) return null; kn[k] = 1; see(c, T, g.day); return T;

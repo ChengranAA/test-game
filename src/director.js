@@ -1,4 +1,4 @@
-import { castIn } from './mainline.js';
+import { castScene, castIn } from './mainline.js';
 // 导演：每隔几天出一场戏。有 AI 就让 AI 照世界观与账本现编；没有就由下面的「戏胚」现拼。
 // 戏胚不是写死的故事：它只规定“这场戏要露出某人藏着的哪一面”，人、物、话都从账本里取，所以每一场都不同。
 // 输出格式与 ai.js 里 SYS 规定的完全一样，演出只认这一种格式。
@@ -122,16 +122,16 @@ const readdr = (g, sc) => { const a = sc && addr(g); if (!a) return sc; const b 
 const HIGHNO = new Set(['bandit', 'stranger', 'role', 'beggar', 'thief', 'debt', 'rent']);
 const LOWLY = new Set(['sick', 'ill', 'ail', 'tax', 'plague', 'beast', 'herb']);
 // 人在路上的时候，戏文里的“园子”“家业”换个说法
-const WAYW = [[/守着家业，过/g, '照旧这么走着，过'], [/出门走(.{1,3})年，看看别处/g, '往更远处走$1年'], [/回到(药园|园子|家里|园里)/g, '回到歇脚的地方'], [/园门口|门口/g, '路边'], [/(药园|园子)里的草比人高/g, '走过的路已经认不出了'], [/(药园|园子)里/g, '歇脚的地方'], [/药园|园子/g, '歇脚的地方'], [/东家/g, '这位客人'], [/(东头|老屋)?偏院/g, '路边的破庙'], [/屋子还是那间屋子/g, '庙还是那座庙'], [/邻家在生火/g, '远处有人家在生火'], [/水缸/g, '水囊'], [/粮缸见了底，勺子刮在缸壁上/g, '干粮袋见了底，手伸进去只摸到布'], [/药圃里有动静/g, '包袱那边有动静'], [/灶膛里的火/g, '火堆'], [/院里/g, '歇脚处'], [/写在墙上/g, '记在心里'], [/街坊/g, '同路的人'], [/护院/g, '同路的'], [/告了半日假/g, '离了半日队'], [/去给树浇水/g, '低头去紧鞋带'], [/走正门/g, '明着来'], [/回屋/g, '回到火堆边']];
-const WAYBAD = /药圃|门后|墙根|屋顶|院墙|后墙|翻进来|卖不卖|房租|匾|铺子|柜上|账房|伙计|雇工|佃户|收成|粮仓|库房|地契|邻居|钉子|门板|关门|开门|守夜|作保|各关三日|粮田|灶台|炕|床头|窗纸/;
-const wayfix = (g, sc) => { if (!g.way || !sc || sc.seed === 'open') return sc; const f = (x) => typeof x === 'string' ? WAYW.reduce((s, [a, b]) => s.replace(a, b), x) : Array.isArray(x) ? x.map(f) : x; sc.play = f(sc.play); for (const c of sc.ch || []) { c.t = f(c.t); if (c.play) c.play = f(c.play); } return sc; };
+const WAYW = [[/守着家业，过/g, '照旧这么走着，过'], [/出门走(.{1,3})年，看看别处/g, '往更远处走$1年'], [/回到(药园|园子|家里|园里)/g, '回到歇脚的地方'], [/园门口|门口/g, '路边'], [/(药园|园子)里的草比人高/g, '走过的路已经认不出了'], [/(药园|园子)里/g, '歇脚的地方'], [/药园|园子/g, '歇脚的地方'], [/(东头|老屋)?偏院/g, '路边的破庙'], [/屋子还是那间屋子/g, '庙还是那座庙'], [/邻家在生火/g, '远处有人家在生火'], [/水缸/g, '水囊'], [/粮缸见了底，勺子刮在缸壁上/g, '干粮袋见了底，手伸进去只摸到布'], [/药圃里有动静/g, '包袱那边有动静'], [/灶膛里的火/g, '火堆'], [/院里/g, '歇脚处'], [/写在墙上/g, '记在心里'], [/街坊/g, '同路的人'],  [/告了半日假/g, '离了半日队'], [/去给树浇水/g, '低头去紧鞋带'], [/走正门/g, '明着来'], [/回屋/g, '回到火堆边']];
+const WAYBAD = /药圃|门后|墙根|屋顶|院墙|后墙|翻进来|卖不卖|房租|匾|铺子|柜上|账房|伙计|雇工|佃户|收成|粮仓|库房|地契|邻居|钉子|门板|关门|开门|守夜|作保|各关三日|粮田|灶台|炕|床头|窗纸|开仓|囤着|后山|贵处|请进去|门外|按铺面|书房|对账|工钱|墙外|隔墙|屋里|后头看看柴|上门|从门口过|东家|当家的/;
+const wayfix = (g, sc) => { if (!g.way || !sc || sc.seed === 'open') return sc; const voc = (t, id) => String(t).replace(/(^|[，。！？…“])(东家|当家的)(?=[，。！？…：]|$)/g, (m, a) => a + (/^n\d/.test(id || '') ? '这位客人' : '领头的')); const f = (x) => typeof x === 'string' ? WAYW.reduce((s, [a, b]) => s.replace(a, b), x) : Array.isArray(x) ? (x[0] === 'say' && typeof x[2] === 'string' ? [x[0], x[1], voc(f(x[2]), x[1]), ...x.slice(3)] : x.map(f)) : x; sc.play = f(sc.play); for (const c of sc.ch || []) { c.t = f(c.t); if (c.play) c.play = f(c.play); } return sc; };
 export function localScene(g, r = Math.random) { let sc = null; for (let i = 0; i < (g.way ? 7 : 1); i++) { sc = wayfix(g, readdr(g, voice(g, roam(localScene0(g, r), r)))); if (!g.way || /^(arc|open|years|fate)/.test(sc.seed || '') || !WAYBAD.test(JSON.stringify([sc.play, sc.ch.map((c) => [c.t, c.play])]))) break; } return castIn(g, sc, r); }
 // 一场戏的“指纹”：前几句旁白与对白，抹掉人名。指纹见过，就算换了人也是同一场戏，不再演
 const sigOf = (g, sc) => { let t = (sc.play || []).filter((b) => b[0] === 'nar' || b[0] === 'say').slice(0, 4).map((b) => b[0] === 'nar' ? b[1] : b[2]).join('|'); for (const c of Object.values(g.chars)) if (c.name) t = t.split(c.name).join('某'); t = t.replace(/[大二三四五六七八九十老小]?[哥姐爷娘叔婶伯嫂]|东家|当家的|师父|掌柜的?|先生|道长|姑娘|小哥|老丈|婆婆/g, '某'); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 2147483647; return h; };
 const spanOf = (g) => { const B = g.book; if (!B) return 0; const key = (B.cur ? B.cur.life : 0) + ':' + (g.gen || 1); if (B.spanKey !== key) { B.spanKey = key; B.span = (B.span || 0) + 1; } return B.span; };
 const FREE = new Set(['climb', 'late', 'role', 'festival', 'news', 'tale', 'tomb', 'year']);
 function localScene0(g, r) {
-  const arc = arcScene(g, r); if (arc) return arc;
+  const arc = arcScene(g, r); if (arc) return arc; { const cs = castScene(g, r); if (cs) return cs; }
   const H = Object.values(g.chars).filter((c) => c.st === 'here' && c.id !== 'me' && c.age >= 6), last = g.lastSeeds || [], seen = g.seen = g.seen || {}, sn = season(g), all = g.book ? (g.book.seen = g.book.seen || {}) : {};
   const sp = spanOf(g), sigs = g.book ? (g.book.sigs = g.book.sigs || {}) : {}, ds = (g.chars.me.lk && g.chars.me.lk.seed || 1) + (g.gen || 1) * 977, deck = (k) => FREE.has(k) || PER.has(k) || ((ds * 31 + [...k].reduce((a, ch) => a * 33 + ch.charCodeAt(0), 5)) % 1000) / 1000 < .62;
   const ok = (k) => { const s = seen[k]; if (LOWLY.has(k) && canCult(g.chars.me) && g.chars.me.realm >= 2) return false; if (HIGHNO.has(k) && (g.org === 'jiao' || g.org === 'lao' || g.chars.me.realm >= 3)) return false; return deck(k) && (!ONLY[k] || ONLY[k].includes(sn)) && (!s || s.n < (CAP[k] || 1) && g.day - s.d >= (k === 'festival' ? 30 : k === 'climb' ? 10 : 64)); };
