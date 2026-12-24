@@ -30,7 +30,7 @@ const mdl = (b) => { const s = S.defOf(b).s || {}; return s.crop ? ['farm'] : s.
 export class World {
   constructor(St, g) { Object.assign(this, { S: St, e: St.e, ui: St.ui, g, live: false, paused: false, speed: 1, objs: {}, hold: 0, wt: 0, bounds: [-230, 230, -170, 600] }); this.life = new Life(this); const ff = +new URLSearchParams(location.search).get('ff'); if (ff > 0) this.speed = Math.min(64, ff); }
   // —— 场景 ——
-  build() { const e = this.e, g = this.g; e.load(world(S.season(g), g.org || 'fan', g.org ? (g.homeSeed || (g.homeSeed = 1 + (Math.random() * 1e6 | 0))) : 0)); this.objs = {}; this.sync(); this.life.settle(); const c = this.cam || [10.4, 12.2]; e.camTo(c[0], c[1], Math.max(1, e.W / 250)); }
+  build() { const e = this.e, g = this.g; e.load(world(S.season(g), g.org || 'fan', g.homeSeed || (g.homeSeed = 1 + (Math.random() * 1e6 | 0)))); this.objs = {}; this.sync(); this.life.settle(); const c = this.cam || [10.4, 12.2]; e.camTo(c[0], c[1], Math.max(1, e.W / 250)); }
   sync() { const e = this.e, g = this.g, sn = S.season(g);
     for (const l of LOTS) { const b = g.bld[l.i], o = this.objs[l.i], k = b ? b.t + b.lv + (b.fire ? 'f' : '') : ''; if (o && o.k === k) continue; if (o) { e.remove(o.o); delete this.objs[l.i]; } if (b) { const [n, a] = mdl(b); this.objs[l.i] = { k, o: e.add(n, l.x, l.y, n === 'farm' ? [sn] : a ? [a] : []) }; } }
     const fresh = new Set(), want = new Map([['me', g.chars.me], ...S.here(g).slice(0, 22).map((c) => [c.id, c])]); for (const id of [...e.actors.keys()]) if (!want.has(id)) e.actors.delete(id);
