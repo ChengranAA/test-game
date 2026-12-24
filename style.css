@@ -1,4 +1,4 @@
-:root{--ink:#1d1613;--paper:#efe3c8;--paper2:#dccba6;--gold:#e0b452;--red:#a8382f;--jade:#8fd8c0;--serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root{--ink:#1d1613;--paper:#efe3c8;--paper2:#dccba6;--gold:#e0b452;--red:#a8382f;--jade:#8fd8c0;--serif:"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;background:#06080c;overflow:hidden;overscroll-behavior:none;font-family:var(--serif);color:var(--paper)}
 #app{position:relative;height:100dvh;max-width:480px;margin:auto;overflow:hidden;background:#0b1018}
@@ -96,3 +96,5 @@ body:not(.play) #tools{display:none}
 #stage .choice{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:52px;padding:13px 16px;text-align:left;font-size:16.5px;line-height:1.45;background:#1a1511;box-shadow:0 0 0 2px #000,inset 0 0 0 1px #6d5636,inset 3px 0 0 1px var(--gold)}
 #stage .choice span{flex:1 1 60%}#stage .choice em{font-style:normal;font-size:14px;color:var(--gold);white-space:nowrap}#stage .choice em.no{color:#e39a86}#stage .choice small{flex:1 0 100%;margin:0}#stage .choice:disabled{opacity:.5}
 #stage .choice:active,#stage .choice.picked{background:var(--paper);color:var(--ink)}#stage .choice.picked em{color:#7a5312}
+/* 系统黑体下的字重与字距 */
+#title h1{font-weight:600;letter-spacing:.2em;margin-right:-.2em}.bubble p,.nar,.note.bio{font-weight:400}.world .btns button.go,.sheet h2,.row b{font-weight:600}#sn{font-weight:600;font-size:18px}.nar{font-size:17px}.note.bio{font-size:15.5px}
