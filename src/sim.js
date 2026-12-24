@@ -68,7 +68,7 @@ export function assign(g, lot, id) { if (lot !== null && (!g.bld[lot] || !g.char
 export const jobOf = (g, id) => Object.entries(g.bld).find(([, b]) => b.boss === id)?.[0];
 // —— 市价：买贵卖贱，商会改善 ——
 export const PRICE = { food: 1.5, wood: 2.4, ore: 5, stone: 32 };
-export const trade = (g, k, n) => { if (g.way && !['村', '岸'].includes(g.way.kind)) return false; const m = hasB(g, 'guild') ? .12 : .28, p = PRICE[k] * ruleMul(g, 'trade') * (n > 0 ? 1 + m : 1 - m) * (k === 'stone' && n > 0 && g.climb ? 3 : 1), c = Math.round(p * n); if (k === 'stone' && n > 0 && g.climb) { const q = Math.floor(g.day / 8); if (g.stQ !== q) { g.stQ = q; g.stN = 0; } if ((g.stN || 0) + n > 10) return false; g.stN = (g.stN || 0) + n; } if (n > 0 ? g.coin < c : g[k] < -n) return false; g.coin -= c; g[k] += n; return true; };
+export const trade = (g, k, n) => { if (g.way && !['村', '岸'].includes(g.way.kind) || g.p > .74 || g.p < .05) return false; const m = hasB(g, 'guild') ? .12 : .28, p = PRICE[k] * ruleMul(g, 'trade') * (n > 0 ? 1 + m : 1 - m) * (k === 'stone' && n > 0 && g.climb ? 3 : 1), c = Math.round(p * n); if (k === 'stone' && n > 0 && g.climb) { const q = Math.floor(g.day / 8); if (g.stQ !== q) { g.stQ = q; g.stN = 0; } if ((g.stN || 0) + n > 10) return false; g.stN = (g.stN || 0) + n; } if (n > 0 ? g.coin < c : g[k] < -n) return false; g.coin -= c; g[k] += n; return true; };
 // —— 修行 ——
 // 凡骨不能修行：没有修为，没有境界，只能练凡人武艺。武艺越高越难长，到顶也还是凡人
 export const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0));

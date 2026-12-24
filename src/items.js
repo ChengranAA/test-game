@@ -81,8 +81,10 @@ const SHOP = { 杂货: '食具酒', 茶肆: '茶食酒', 书坊: '书文艺', �
 export const SHOPS = Object.keys(SHOP);
 export function market(g, kind = '杂货', n = 8) { const base = baseOf(g), cats = SHOP[kind] || SHOP.杂货, top = Math.min(4, (g.tier || 0) + (kind === '万宝' ? 2 : 1)), pool = ITEMS.filter((i) => cats.includes(i.cat) && avail(i, base) && i.tier <= top && i.price > 0 && (!i.x || i.x <= (g.tier || 0) + 1)); return pool.map((i, j) => [hash(g.day / 2 | 0, j, kind.charCodeAt(0)) - i.tier * .08, i]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, i]) => ({ ...i, ask: priceOf(g, i.n, true) })); }
 // 人在路上，只有到了村口、渡口这样有摊子的地方才能买卖
-export const mart = (g) => !g.way || ['村', '岸'].includes(g.way.kind);
-export function buyItem(g, n, k = 1) { if (!mart(g)) return false; const p = priceOf(g, n, true) * k; if (!avail(BY[n], baseOf(g)) || g.coin < p) return false; g.coin -= p; gain(g, n, k); return true; }
+// 有园子的人：天黑收市；杂货天天有，别的铺面逢双日才开
+export const martWhy = (g, kind = '杂货') => g.way && !['村', '岸'].includes(g.way.kind) ? '这里前不着村、后不着店，没有地方买卖。走到村口、渡口那样的地方，才有摊子和货郎。' : g.p > .74 || g.p < .05 ? '天黑了，集已经散了。天亮再来。' : !g.way && kind !== '杂货' && kind !== '货栈' && g.day % 2 ? `今日不逢集，${kind}没有开门。逢双日开集；杂货天天有。` : '';
+export const mart = (g, kind) => !martWhy(g, kind);
+export function buyItem(g, n, k = 1) { if (!mart(g, BY[n] && SHOP.杂货.includes(BY[n].cat) ? '杂货' : '别的铺面')) return false; const p = priceOf(g, n, true) * k; if (!avail(BY[n], baseOf(g)) || g.coin < p) return false; g.coin -= p; gain(g, n, k); return true; }
 export function sellItem(g, n, k = 1) { if (!mart(g) || count(g, n) < k) return false; g.coin += priceOf(g, n, false) * k; gain(g, n, -k); return true; }
 // —— 使用：返回一句话；用不了返回 '' ——
 export function useItem(g, n, c = g.chars.me) {
