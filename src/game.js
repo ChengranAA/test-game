@@ -42,6 +42,7 @@ export class World {
     const g = this.g, e = this.e; if (!this.live) return; this.life.step(dt); if (!this.paused && !$('#sheets').classList.contains('on')) { dt *= this.speed; g.p += dt / DAY; if (g.p >= 1) { g.p = 0; this.newDay(); } }
     const p = g.p; let i = 0; while (AMB[i + 1][0] < p) i++; const u = (p - AMB[i][0]) / (AMB[i + 1][0] - AMB[i][0]); e.amb = AMB[i][1].map((v, j) => v + (AMB[i + 1][1][j] - v) * u); const nt = p > .7 || p < .08 ? 1 : 0; for (const l of e.lights) if (l.night) l.on = nt; e.drift = p > NIGHT || p < .05 ? 'fly' : 'leaf';
     if ((this.hold -= dt) < 0) { this.hold = .3; this.hud(); }
+    if (g.run && !this.due && !this.paused && performance.now() - (this.dvT || 0) > 1600 && (g.arcs || []).some((a) => a.k === 'dv' && a.due <= g.day)) { this.dvT = performance.now(); this.due = 1; }
     if (this.due && !this.paused && !$('#sheets').classList.contains('on')) { this.due = 0; this.direct(); }
   }
   // 过一天的账。返回当天的消息，以及“有没有值得停下来看的事”
@@ -156,7 +157,8 @@ export class World {
     ...(S.hasB(g, 'dan') ? PILLS.map((p, i) => ({ p, i })).filter((x) => x.p.tier <= g.tier + 1).map((x) => this.row('#e0a83a', `炼 ${x.p.n}`, `${x.p.d}。要${x.p.need.map((k) => HERBS[k].n).join('、')}`, '开炉', () => { const q = RM.brewNow(g, x.i); this.ui.toast(q.t, !q.ok); re(); }, !S.canBrew(g, x.i))) : [this.note('建了丹房，就能在这里亲手开炉。')])]); }
   // —— 舆图：买地、招抚、攻打、镇守、走商、打点 ——
   map() { const g = this.g, L = RM.regions(g), re = (t, bad) => { if (t) this.ui.toast(t, bad); this.sync(); this.hud(); this.map(); };
-    this.ui.sheet('舆图', [this.note(RM.tierNeed(g)), this.note(`出得了门的人手，战力 ${RM.host(g)}。名望 ${Math.floor(g.rep)}。`), ...(g.upkeep ? [this.note(`养着这些地方，每日要 ${g.upkeep} 文（驻守、打点、修路）。地方占得越多，每一处越贵。`)] : []),
+    const DS = S.delveSites(g);
+    this.ui.sheet('舆图', [this.note(g.run ? `你人在${g.run.n}。` : '可去探的地方（每季换一批，一处一季只能去一回）。进去之后一层层往里走，每层都能带着东西退出来。'), ...DS.map((s) => this.row(['#7fae6a', '#c9a84a', '#d08a4a', '#c0504a'][s.d - 1], s.n, s.line, s.done ? '去过了' : '动身', () => { const x = S.delveStart(g, s.i); if (!x.ok) return x.t && this.ui.toast(x.t, 1); this.ui.closeSheet(); this.ui.toast(x.t); this.hud(); this.due = 1; }, s.done || !!g.run)), this.note(RM.tierNeed(g)), this.note(`出得了门的人手，战力 ${RM.host(g)}。名望 ${Math.floor(g.rep)}。`), ...(g.upkeep ? [this.note(`养着这些地方，每日要 ${g.upkeep} 文（驻守、打点、修路）。地方占得越多，每一处越贵。`)] : []),
       ...L.map((x) => this.row(x.mine ? '#7fae6a' : x.fac ? (x.fac.col || '#888') : '#8a8a8a', `${x.n}${x.mine ? '　你的' : ''}`, x.mine ? `${x.boss ? x.boss.name + '镇守' : '没人镇守，只收五成'}，每日进 ${x.yield} 文${x.cara ? '　商队在路上' : ''}` : `${x.fac ? x.fac.n + '（' + RM.attWord(x.fac) + '）' : '无主'}　守备 ${x.guard}　富庶 ${x.rich}${x.reach ? '' : '　隔着别人的地界'}${x.cara ? '　商队在路上' : ''}`, '', () => this.region(x.id))),
       this.note('各家势力：'), ...g.facs.map((f) => this.row(f.col || '#888', `${f.n}　${RM.attWord(f)}`, `${f.kind}，当家的是${f.lead}`, '打点 100 文', () => { const q = RM.court(g, f.id, 100); re(!q ? '钱不够' : q.wait ? `${f.n}刚收过你的礼，过 ${q.wait} 日再去` : `打点了${f.n}，眼下是「${RM.attWord(f)}」，比先前松动了些`, !q || !!q.wait); }, g.coin < 100))]); }
   region(id) { const g = this.g, x = RM.regions(g).find((q) => q.id === id), back = (q) => { this.ui.toast(q.t, !q.ok); this.sync(); this.hud(); this.map(); }, H = S.here(g).filter((c) => c.age >= 14), who = (title, fn) => this.ui.sheet(title, H.length ? H.map((c) => this.row(mini(S.look(c)), c.name, `${c.job}　武力 ${Math.round(c.sk.fight)} 经营 ${Math.round(c.sk.trade)} 谋略 ${Math.round(c.sk.scheme)}`, '', () => fn(c))) : [this.note('身边没有能出门的人。')]);

@@ -45,8 +45,8 @@ function day(g) { const k = Math.min(HERBS.length - 1, (Math.random() * (2 + g.t
   if (EX.dayHook) { const x = EX.dayHook(g, o); if (x) stop = 1; }
   let due = 0; if (g.day >= (g.nextEv || 2) || SG.arcDue(g)) { g.nextEv = g.day + D.gap(g); due = 1; } return { o, due, stop: stop || !!g.dying || due || o.some((m) => m.tone === 'bad') }; }
 async function go(g) { if (st.pend) { say('（这场戏还等着你选）'); return choices(g); } if (g.dying) return death(g); const d0 = g.day, c0 = g.coin, s0 = S.season(g), notes = []; let r;
-  do { r = day(g); for (const m of r.o) if (m.tone || /[^\d]/.test(m.text || '')) notes.push(m.text); for (const m of g.learnt || []) notes.push(m.t); } while (!r.stop && g.day - d0 < 160);
-  const n = g.day - d0, dc = Math.round(g.coin - c0); say(`\n　　${PR.restLine(g, n, S.season(g))}`); say(`　　（${n} 日，${dc >= 0 ? '进账' : '亏了'} ${Math.abs(dc)} 文${S.season(g) !== s0 ? '；换季了' : ''}）`); for (const t of [...new Set(notes)].slice(-6)) say(`　　· ${t}`);
+  const inRun = g.run && SG.arcDue(g); if (inRun) r = { o: [], due: 1, stop: 1 }; else do { r = day(g); for (const m of r.o) if (m.tone || /[^\d]/.test(m.text || '')) notes.push(m.text); for (const m of g.learnt || []) notes.push(m.t); } while (!r.stop && g.day - d0 < 160);
+  const n = g.day - d0, dc = Math.round(g.coin - c0); if (!inRun) say(`\n　　${PR.restLine(g, n, S.season(g))}`); if (!inRun) say(`　　（${n} 日，${dc >= 0 ? '进账' : '亏了'} ${Math.abs(dc)} 文${S.season(g) !== s0 ? '；换季了' : ''}）`); for (const t of [...new Set(notes)].slice(-6)) say(`　　· ${t}`);
   if (g.dying) return death(g);
   if (r.due) { let sc = !SG.arcDue(g) && MU.want(g) ? await muse(g) : null; const pol = false; if (sc && (sc.cast || []).some((k) => k && !/^n\d/.test(k.id) && k.id !== 'me' && !(g.chars[k.id] && g.chars[k.id].st === 'here'))) sc = null; if (!sc) { sc = D.localScene(g); if (sc.seed !== 'years' && ['yard', 'road', 'street', undefined].includes(sc.at) && sc.play.length < 12 && Math.random() < .45 && !(sc.play[0][0] === 'nar' && sc.play[0][1].length > 16)) { const t = PR.inkLine(g, sc.sky || '', S.season(g)); if (t && !(sc.at === 'street' ? /河|滩|渡|圃|院/ : sc.at === 'road' ? /街|圃|院/ : /街|河|滩|渡/).test(t)) sc.play.unshift(['nar', t]); } } if (!sc.ai) await remix(g, sc); stage(g, sc); } else say(head(g)); }
 const lots = (g) => LOTS.map((l) => ({ l, b: g.bld[l.i] }));
@@ -82,6 +82,7 @@ function cmd(g, c, a) {
     case 'log': say('世情：' + (g.lore || []).join('；')); say('伏笔：' + (g.threads.join('；') || '无')); for (const x of g.chron.slice(-25)) say(x.t === '事' && x.n ? PR.chapter(x.n, ...x.x.split('——')) : `第 ${x.day} 日　${x.t}${x.x ? '：' + x.x : ''}`); break;
     case 'heir': { const hs = S.heirs(g).filter((c) => c.age >= 14), c2 = ord(hs, a[0]); if (!g.dying || !c2) return say('眼下传不了'); const job = c2.job; S.inherit(g, c2.id, g.bio || PR.bioLocal(g, g.dying === 1 ? '' : g.dying)); g.title = job; g.dying = 0; g.bio = ''; say(`${c2.name}接过了这份家业。`); say(head(g)); break; }
     case 'reborn': { if (!g.dying && a[0] !== 'yes') return say('还活着。真要了结这一世，用 reborn yes'); const bio = g.bio || PR.bioLocal(g, g.dying === 1 ? '' : g.dying || '自己了结'); st.g = S.rebirth(g); const R = st.g.book.lives.at(-1); if (R) R.bio = bio; st.pend = null; const L = st.g.book.cur; say(`\n　　第${PR.cn(L.life)}世。${PR.cn(L.gap)}年之后。`); st.g.opened = 1; st.needOpen = 1; break; }
+    case 'delve': { const L = S.delveSites(g); if (!a[0]) { say('可去探的地方（每季换一批；delve N 动身，然后 go）：'); L.forEach((s, i) => say(`  ${i + 1}. ${s.n}　${s.line}${s.done ? '　去过了' : ''}`)); break; } const x = S.delveStart(g, (Number(a[0]) || 0) - 1); say(x.t + (x.ok ? '（go 进去）' : '')); break; }
     case 'works': S.WORKS.forEach((W, i) => say(`${i + 1}. ${W.n}　${W.c} 文${(g.works || []).includes(i) ? '　已做' : g.tier < W.tier ? '　还办不起' : ''}`)); say('（work N 去办；留给后人看的东西，一世一回）'); break;
     case 'work': say(S.work(g, (Number(a[0]) || 0) - 1).t); break;
     case 'tier': say(RM.tierNeed(g)); { const L = RM.idle(g); say(L.length ? `闲着的人：${L.map((c) => c.name).join('、')}` : '没有闲人。'); } break;
@@ -96,7 +97,7 @@ function cmd(g, c, a) {
     case 'sellpill': { const v = RM.sellPill(g, a[0]); say(v ? `卖得 ${v} 文。` : '没有这丹药。'); break; }
     case 'usepill': { const p = a[1] === 'me' || !a[1] ? g.chars.me : ord(H, a[1]); say((p && S.usePill(g, a[0], p)) || '用不了。'); break; }
     case 'brew': say(RM.brewNow(g, Number(a[0])).t); break;
-    default: if (EX.cmd && EX.cmd(g, c, a, { say, H, ord, st })) break; say(`不认得的命令：${c}。可用：go pick look tier lots build up assign people who chat hire gift pupil wed dismiss ask seek works work market buy bag sell use equip store trade sellherb usepill sellpill brew map take guard caravan court self brk log heir reborn${EX.HELP ? ' ' + EX.HELP : ''}`);
+    default: if (EX.cmd && EX.cmd(g, c, a, { say, H, ord, st })) break; say(`不认得的命令：${c}。可用：go pick delve look tier lots build up assign people who chat hire gift pupil wed dismiss ask seek works work market buy bag sell use equip store trade sellherb usepill sellpill brew map take guard caravan court self brk log heir reborn${EX.HELP ? ' ' + EX.HELP : ''}`);
   }
 }
 const cmds = rest.join(' ').split(/[;；]/).map((s) => s.trim()).filter(Boolean);

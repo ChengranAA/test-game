@@ -8,7 +8,7 @@ import { ITEMS } from './items.js';
 import { HABITS, WORDS, TOKENS } from './souls.js';
 import { MORE, MORE_P, MORE_W, arcScene, ARCS } from './saga.js';
 import { ARCS2, MORE2, MORE2_P, MORE3 } from './spine.js';
-import { canCult, season, lifeOf } from './sim.js';
+import { canCult, season, lifeOf, delveRoom } from './sim.js';
 import { LATE } from './late.js';
 import { OPS_ARCS } from './ops.js';
 import { CLIMB, GATE_ARCS, market as MARKET, lacks as LACKS, ways as WAYS } from './climb.js';
@@ -70,7 +70,7 @@ const SEEDS = {
     ch: [{ t: '上前，一起烧一沓纸', fx: { love: { [c.id]: 10 }, know: { [c.id]: 'bio' }, mem: { [c.id]: '你陪我上过坟' } }, play: [['move', 'me', c.id, 'slow'], ['act', 'me', 'kneel'], say(c.id, '……东家怎么来了。', '悲')] }, { t: '远远站着，等' + he(c) + '回来', fx: { loyal: { [c.id]: 6 } }, play: [['act', 'me', 'idle'], ['wait', .8]] }, { t: '回去，只当没来过', fx: {}, play: [['move', 'me', 'OUT', 'slow']] }], note: `${c.name}去上坟` }; },
 };
 Object.assign(SEEDS, MORE);
-Object.assign(ARCS, ARCS2, GATE_ARCS, OPS_ARCS); { const seek0 = ARCS.seek; ARCS.seek = (g, a, r) => { const th = String((a.v || {}).th || ''); if (g.climb && /筑基丹|凝金果|养婴芝|心法|药谷|秘境|黑市/.test(th) && (g.threads || []).includes(th)) { if (!(g.climb.askAt > g.day - 64)) { g.climb.askAt = g.day; g.climb.wayAt = g.day; const sc = WAYS(g, r) || MARKET(g, r, 1); if (sc) return sc; } return { t: '打听', at: 'inn', sky: '夜', cast: [], play: [['nar', '你又去问了一圈。黑市不是天天开的，上回那个位置上，今天蹲着一个卖草鞋的。'], ['nar', '卖草鞋的说：过半年再来。']], ch: [{ t: '回去', fx: {}, play: [['nar', '你回去了。墙上那个数，还是那个数。']] }, { t: '买一双草鞋', cost: 3, fx: { coin: -3 }, play: [['nar', '鞋不合脚。你还是穿着走回去了。']] }], note: '黑市没有开' }; } return seek0(g, a, r); }; } Object.assign(SEEDS, MORE2, MORE3, LATE, CLIMB);
+Object.assign(ARCS, ARCS2, GATE_ARCS, OPS_ARCS, { dv: (g, a, r) => delveRoom(g, r) }); { const seek0 = ARCS.seek; ARCS.seek = (g, a, r) => { const th = String((a.v || {}).th || ''); if (g.climb && /筑基丹|凝金果|养婴芝|心法|药谷|秘境|黑市/.test(th) && (g.threads || []).includes(th)) { if (!(g.climb.askAt > g.day - 64)) { g.climb.askAt = g.day; g.climb.wayAt = g.day; const sc = WAYS(g, r) || MARKET(g, r, 1); if (sc) return sc; } return { t: '打听', at: 'inn', sky: '夜', cast: [], play: [['nar', '你又去问了一圈。黑市不是天天开的，上回那个位置上，今天蹲着一个卖草鞋的。'], ['nar', '卖草鞋的说：过半年再来。']], ch: [{ t: '回去', fx: {}, play: [['nar', '你回去了。墙上那个数，还是那个数。']] }, { t: '买一双草鞋', cost: 3, fx: { coin: -3 }, play: [['nar', '鞋不合脚。你还是穿着走回去了。']] }], note: '黑市没有开' }; } return seek0(g, a, r); }; } Object.assign(SEEDS, MORE2, MORE3, LATE, CLIMB);
 const PERSON = [...MORE_P, ...MORE2_P, 'fear', 'want', 'secret', 'tie', 'like', 'trait', 'trait', 'ledger', 'soul', 'find', 'mourn'], WORLD = [...MORE_W, 'climb', 'late', 'late', 'late', 'role', 'stranger', 'news', 'sick', 'herb', 'bandit', 'delve', 'ferry', 'time', 'ill', 'shrine', 'fair'];
 // 现拼一场。同一出戏一世里不重演：各有上限与冷却；按季节过滤；都演过了，就演一段不起眼的日常
 const CAP = { climb: 120, late: 30, role: 2, news: 3, trait: 4, tie: 3, soul: 3, fear: 4, want: 4, secret: 2, like: 3, time: 2, festival: 4, mediate: 2, confide: 3 }, ONLY = { night: [1] }, PER = new Set(['fear', 'want', 'secret', 'like', 'trait', 'tie', 'soul', 'confide', 'mourn', 'ledger', 'find']);
