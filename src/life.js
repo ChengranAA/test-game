@@ -40,7 +40,8 @@ export class Life {
     if (act.sleep) { a.hide = 1; a.doing = act.d2 || '回屋睡下了'; } if (act.to) { const b = e.actors.get(act.to); if (b) this.face(a, b); }
     if (act.clip && !a.hide) a.play(act.clip); a.em = a.hide ? null : act.em || null; await e.wait(act.t || 4); if (a.lk !== tk) return; a.em = null; a.busy = 0; if (act.clip && !a.hide && !['idle', 'sit', 'meditate', 'lie', 'read', 'sleep'].includes(act.clip)) a.play('idle'); }
   // 眼下该做什么
-  pick(a, c) { if (a.next) { const n = a.next; a.next = null; return n; } if (this.W.wayC) return this.wayPick(a, c);
+  pick(a, c) { if (a.next) { const n = a.next; a.next = null; return n; } if (c.id === 'me' && c.hurt > 8) { const hm = this.home(c), R0 = Math.random(); return c.hurt > 16 ? { at: [hm[0] + R0 - .5, hm[1] + .4], clip: 'lie', t: 10, sp: .7, d: '躺着养伤', em: 'z' } : R0 < .5 ? { at: [hm[0] + R0, hm[1] + .6], clip: 'cough', t: 5, sp: .8, d: '伤没好，咳得厉害' } : { at: [hm[0] - R0, hm[1] + .8], clip: 'sit', t: 8, sp: .8, d: '坐着养伤' }; }
+    if (this.W.wayC) return this.wayPick(a, c);
     const g = this.g, p = g.p, me = c.id === 'me', kid = c.age < 13, old = c.age > 62, tr = (t) => c.tr.includes(t), l = this.lot(c), night = p > NIGHT + .02 || p < .07, noon = p > .45 && p < .55, dusk = p > .62 && !night, home = this.home(c), near = l ? [l.fx, l.fy] : null;
     if (night) { if (me) return R() < .5 ? { at: LAMP, clip: c.realm > 0 ? 'meditate' : 'sit', t: 9 } : { at: jit(LAMP, 1.4), clip: 'read', t: 8 };
       if (a.hide) return { t: 7 };
