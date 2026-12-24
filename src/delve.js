@@ -23,9 +23,14 @@ export function sites(g) { const q = Math.floor((g.day - 1) / 8), base = g.runSe
   const m = g.main && !g.main.done && g.main.site; if (m && THEMES[m.k]) L.push({ id: 'm' + g.main.st + '_' + q, i: 3, k: m.k, seed: m.seed, n: m.n, d: m.d, deep: m.deep, what: m.what, tn: '★主线·' + THEMES[m.k].n, main: 1, done: (g.runDone || []).includes('m' + g.main.st + '_' + q) });
   return L; }
 export const siteLine = (g, s, power) => `${s.tn}　险 ${'●'.repeat(s.d)}${'○'.repeat(4 - s.d)}　${s.deep} 层　${odds(myPow(g, power) / NEED[s.d])}　出：${s.what}`;
+// 动身前的准备：花钱换成算
+const KIT = [0, 15, 40, 110, 300], HIRE = [0, 40, 110, 300, 800];
+export function preps(g, i, power) { const s = sites(g)[i]; if (!s) return []; const P = myPow(g, power), need = NEED[s.d], fr = g.cast && g.cast.friend && g.cast.friend.met > 0 && !g.cast.friend.dead ? g.cast.friend : null;
+  return [{ k: '', n: '就这么去', cost: 0, d: `成算：${odds(P / need)}` }, { k: 'kit', n: '备齐火把、绳索、干粮', cost: KIT[s.d], d: `成算：${odds(P * 1.2 / need)}。受了伤也轻些` }, { k: 'hire', n: '雇一个熟路的带进去', cost: HIRE[s.d], d: `成算：${odds(P * 1.45 / need)}。他拿一成` },
+    ...(fr ? [{ k: 'mate', n: `邀${fr.n}同去`, cost: 0, d: `成算：${odds((P + 6 + s.d * 3) / need)}。东西对半分，出了事算在你头上` }] : [])]; }
 // 上路
-export function start(g, i, power) { const s = sites(g)[i]; if (!s) return { ok: 0, t: '没有这个去处。' }; if (g.run) return { ok: 0, t: '你人还在外头。' }; if (s.done) return { ok: 0, t: '这一季去过了。那地方要缓一缓。' }; if (g.chars.me.hurt > 8) return { ok: 0, t: '身上的伤还没好，出不了远门。' }; if (g.dying) return { ok: 0, t: '' };
-  g.run = { k: s.k, n: s.n, d: s.d, deep: s.deep, seed: s.seed, at: 0, loot: { coin: 0, stone: 0, xp: 0, herb: 0, ore: 0 }, id: s.id, main: s.main ? 1 : 0 }; g.runDone = [...(g.runDone || []), s.id].slice(-9); (g.arcs = g.arcs || []).unshift({ k: 'dv', a: null, b: null, st: 0, due: g.day, v: null }); void power; return { ok: 1, t: `往${s.n}去了。` }; }
+export function start(g, i, power, prep = '') { const s = sites(g)[i]; if (!s) return { ok: 0, t: '没有这个去处。' }; if (g.run) return { ok: 0, t: '你人还在外头。' }; if (s.done) return { ok: 0, t: '这一季去过了。那地方要缓一缓。' }; if (g.chars.me.hurt > 8) return { ok: 0, t: '身上的伤还没好，出不了远门。' }; if (g.dying) return { ok: 0, t: '' }; const PR = preps(g, i, power).find((p) => p.k === prep) || { k: '', cost: 0 }; if (PR.cost > g.coin) return { ok: 0, t: `钱不够（要 ${PR.cost} 文）。` }; g.coin -= PR.cost;
+  g.run = { prep: PR.k, k: s.k, n: s.n, d: s.d, deep: s.deep, seed: s.seed, at: 0, loot: { coin: 0, stone: 0, xp: 0, herb: 0, ore: 0 }, id: s.id, main: s.main ? 1 : 0 }; g.runDone = [...(g.runDone || []), s.id].slice(-9); (g.arcs = g.arcs || []).unshift({ k: 'dv', a: null, b: null, st: 0, due: g.day, v: null }); void power; return { ok: 1, t: PR.k === 'kit' ? `备齐了东西，往${s.n}去了。` : PR.k === 'hire' ? `雇了个熟路的，往${s.n}去了。` : PR.k === 'mate' ? `同${g.cast.friend.n}一道，往${s.n}去了。` : `往${s.n}去了。` }; }
 const lootLine = (L) => [L.coin && `${L.coin} 文`, L.stone && `灵石 ${L.stone}`, L.herb && `药材 ${L.herb} 份`, L.ore && `矿 ${L.ore}`].filter(Boolean).join('、') || '两手空空';
 // 中间各层：遇到什么
 const MID = [
@@ -37,9 +42,9 @@ const MID = [
   { t: '遗骸', p: (R) => [nar('角落里蜷着一个人，死了很久了。衣服是好料子，鞋底几乎没有磨过。'), nar('他怀里抱着一只包袱，抱得很紧。')], a: '掰开他的手', b: '翻翻他身边的东西，不动他', ok: '包袱里是他没舍得用的。最底下压着一封没写完的信，开头两个字是“吾儿”。', no: '包袱一动，他身子底下压着的东西也动了。那是他死之前给后来的人留的。', safe: '他身边有一只水囊，一把断了的刀，还有几样零碎。你拿了零碎，把刀摆在他手边。' },
 ];
 // 一层戏
-export function room(g, r, power, mainFn) { const R = g.run; if (!R) return null; const T = THEMES[R.k], P = myPow(g, power), last = R.at >= R.deep - 1, need = NEED[R.d] * (1 + R.at * .16) * (last ? 1.25 : 1), x = P / need, roll = (k) => P * k * (.7 + r() * .6) >= need, d = R.d;
+export function room(g, r, power, mainFn) { const R = g.run; if (!R) return null; const T = THEMES[R.k], P = R.prep === 'mate' ? myPow(g, power) + 6 + R.d * 3 : myPow(g, power) * (R.prep === 'kit' ? 1.2 : R.prep === 'hire' ? 1.45 : 1), last = R.at >= R.deep - 1, need = NEED[R.d] * (1 + R.at * .16) * (last ? 1.25 : 1), x = P / need, roll = (k) => P * k * (.7 + r() * .6) >= need, d = R.d;
   const gain = (k) => ({ coin: Math.round(COIN[d] * k * (.6 + r() * .7)), stone: Math.round(STONE[d] * k * (.5 + r())), xp: Math.round(XP[d] * k), herb: R.k === '山' ? Math.round(2 * k + r() * 2) : 0, ore: R.k === '矿' ? Math.round(6 * k) : 0 });
-  const hurtN = 3 + d * 2, out = { t: `带着东西退出去（${lootLine(R.loot)}）`, fx: { run: { out: 1 } }, play: [nar(R.at ? '你记得来路。往回走的时候，每一步都比来时轻。' : '你在口子上站了一会儿，没有进去。')] };
+  const hurtN = Math.max(2, 3 + d * 2 - (R.prep === 'kit' ? 2 : 0)), out = { t: `带着东西退出去（${lootLine(R.loot)}）`, fx: { run: { out: 1 } }, play: [nar(R.at ? '你记得来路。往回走的时候，每一步都比来时轻。' : '你在口子上站了一会儿，没有进去。')] };
   if (!R.at && !R.said) { R.said = 1; }
   if (last && R.main && mainFn) { const sc = mainFn(g, r, { at: T.at, gain, R }); if (sc) return sc; }
   if (last) { const win = roll(1), die = !win && d >= 2 && x < .95 && r() < (d >= 3 ? .3 : .16), half = gain(1.4);
@@ -50,7 +55,7 @@ export function room(g, r, power, mainFn) { const R = g.run; if (!R) return null
   return S(first ? '入口' : M.t, T.at, pk(['昼', '黄昏', '夜'], r), cast, [...(first ? [nar(`${R.n}。`), nar(pk(T.in, r))] : [nar(`${R.n}，第${'一二三四五'[R.at]}层。`)]), ...M.p(r)],
     [{ t: M.a, om: odds(x * 1.1), fx: win ? { run: { add: g1, go: 1 } } : weak ? { run: { fail: 1 }, hurt: { me: hurtN } } : { run: { go: 1, drop: 1 }, hurt: { me: hurtN } }, play: [nar(win ? M.ok : M.no), ...(!win && weak ? [nar('再往里，你走不动了。你是扶着墙退出来的。')] : [])] }, { t: M.b, om: safe || x >= .6 ? '稳当，拿得少' : '这里不是你现在该来的地方', fx: safe ? { run: { add: g2, go: 1 } } : { run: { fail: 1 }, hurt: { me: 2 } }, play: [nar(safe ? M.safe : '你试了几回，都过不去。这地方比你想的深。你退了出来，记下了它的样子。')] }, out], `${R.n}第${R.at + 1}层：${M.t}`, R.n); }
 // 结账：fx.run 由账本这边调
-export function settle(g, f, T, gateK) { const R = g.run; if (!R || !f) return null; const L = R.loot;
+export function settle(g, f, T, gateK) { const R = g.run; if (!R || !f) return null; const L = R.loot; if ((f.out || f.fail) && !R.cut) { R.cut = 1; const k = R.prep === 'mate' ? .5 : R.prep === 'hire' ? .9 : 1; if (k < 1) { for (const q of ['coin', 'stone', 'herb', 'ore']) L[q] = Math.floor(L[q] * k); } if (R.prep === 'mate' && g.cast && g.cast.friend) { const fr = g.cast.friend; fr.met++; fr.log = [...fr.log, f.fail ? `同你去${R.n}，被挡了回来` : `同你去过${R.n}，东西对半分了`].slice(-4); } }
   if (f.add) for (const k of ['coin', 'stone', 'xp', 'herb', 'ore']) L[k] += Math.max(0, Math.round(f.add[k] || 0));
   if (f.drop) for (const k of ['coin', 'stone', 'herb', 'ore']) L[k] = Math.floor(L[k] * .5);
   if (f.fail) { for (const k of ['coin', 'stone', 'herb', 'ore']) L[k] = Math.floor(L[k] * .5); f = { ...f, out: 1 }; }
