@@ -110,7 +110,7 @@ const ORIGIN = [
 const QSELF = /只有你知道|没借|没有借|不借|闭关|^你(藏|埋|杀|给过|按过|答应|把|带走|坐回|当了|开了|从族里|结丹|用魔门|伤了|是魔门|要找)|在你(手里|这里)|眼下还没有人知道|见不得光|截过别人|黑过|抵过账/, QDEBT = /钱|借|欠|账|赊|银/, QWHO = /下落|跛|那人|那个人|那位|失踪|未归|来历|仇家|同乡|师父|卖主|是谁/;
 export const askable = (g, th) => g.climb && /筑基丹|凝金果|养婴芝|心法|药谷|秘境|黑市/.test(th) ? 2 : QSELF.test(th) ? 0 : QDEBT.test(th) || QWHO.test(th) ? 1 : 0;
 export const ARCS2 = {
-  self(g, a, r) { const me = g.chars.me, w = me.p && me.p.want, f = SELF[w]; if (!f || !a.v) return null; const sc = f(g, a.v.s || 1, a.v.f, r); if (sc && a.v.s === 3) g.selfDone = 1; return sc; },
+  self(g, a, r) { const me = g.chars.me, w = me.p && me.p.want, f = SELF[w]; if (!f || !a.v) return null; { const hi = ['jiao', 'lao', 'shao'].includes(g.org); if (w === '道' && (hi || me.realm >= 2)) return null; if (w === '安' && (hi || g.rep > 10 || (g.tier || 0) >= 1)) return null; } const sc = f(g, a.v.s || 1, a.v.f, r); if (sc && a.v.s === 3) g.selfDone = 1; return sc; },
   origin(g, a, r) { const f = ORIGIN[a.v && a.v.i]; return f ? f(g, r) : null; },
   // 卦摊上那句话，到日子了
   // 接手：先代走后的头一场。交代关系，留一件东西，定一个调子

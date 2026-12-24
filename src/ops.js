@@ -104,7 +104,7 @@ export const OPS_ARCS = {
       [{ t: '给足本钱，让' + he(c) + '试', cost: st, om: `成不成，看${he(c)}的本事`, fx: ok ? { coin: Math.round(st * 1.6), loyal: { [id]: 8 }, rep: 2 } : { coin: -st, loyal: { [id]: -3 } }, play: [nar(ok ? `三个月以后，${bn}的进项翻了一番。本钱回来了，还多出一大截。` : `三个月以后，${he(c)}把剩下的一点钱还到你桌上，没有抬头。`)] },
         { t: `给一半，另一半${he(c)}自己垫`, cost: M, fx: ok ? { coin: Math.round(M * .8), loyal: { [id]: 12 } } : { coin: -M, loyal: { [id]: -8 } }, play: [nar(ok ? `成了。${he(c)}分走的那一份，比一年的工钱还多。` : `没成。${he(c)}垫进去的，是攒了好些年的钱。`)] },
         { t: '不许', fx: { loyal: { [id]: -5 } }, play: [say(id, '是。'), nar(`${he(c)}把画了一半的图纸叠起来，带走了。`)] }], `${c.name}想给${bn}换个做法`); }
-    const ok = F.att >= 10 || r() < .35; return S('断货', 'street', '昼', [{ id, pos: 'R' }], [nar(`${bn}的货断了三天。上游的行市捏在${F.n}手里，说是涨价，其实是看你肯不肯低头。`), say(id, '东家，柜上只够撑到后天。')],
+    const ok = F.att >= 10 || ['jiao', 'lao'].includes(g.org) || g.chars.me.realm >= 3 || r() < .35; return S('断货', 'street', '昼', [{ id, pos: 'R' }], [nar(`${bn}的货断了三天。上游的行市捏在${F.n}手里，说是涨价，其实是看你肯不肯低头。`), say(id, '东家，柜上只够撑到后天。')],
       [{ t: '照他们的价进', cost: M, fx: { coin: -M, fac: { [F.id]: 4 } }, play: [nar('货当天就到了，一斤不少。价钱比上个月高出三成。')] },
         { t: '登门说理', om: F.att >= 10 ? '' : '人家未必给你这个脸', fx: ok ? { fac: { [F.id]: 5 }, rep: 3 } : { fac: { [F.id]: -6 }, mood: -4, coin: -Math.round(M * .6) }, play: [nar(ok ? '茶喝到第三道，对面松了口：价钱照旧，只当是底下人弄错了。' : `你在门房坐了一个下午，没有人出来。回去以后，${bn}关了四天的门。`)] },
         { t: '绕远路，自己去拉', fx: { skip: 4, coin: -Math.round(M * .4), rep: 2 }, play: [nar(`${call(c)}带着车走了四天。拉回来的货成色差些，路却是自己的了。`)] }], `${bn}断了货`);

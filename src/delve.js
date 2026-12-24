@@ -72,7 +72,7 @@ export function settle(g, f, T, gateK) { const R = g.run; if (!R || !f) return n
   if (f.add) for (const k of ['coin', 'stone', 'xp', 'herb', 'ore']) L[k] += Math.max(0, Math.round(f.add[k] || 0));
   if (f.drop) for (const k of ['coin', 'stone', 'herb', 'ore']) L[k] = Math.floor(L[k] * .5);
   if (f.fail) { for (const k of ['coin', 'stone', 'herb', 'ore']) L[k] = Math.floor(L[k] * .5); f = { ...f, out: 1 }; }
-  if (f.go && !g.dying && g.chars.me.hurt > 16) { T('伤得太重，再往里是送死。你是一步一步挪出来的', 1); f = { ...f, go: 0, out: 1 }; }
+  if (f.go && !g.dying && g.chars.me.hurt > 8) { T(g.chars.me.hurt > 16 ? '伤得太重，再往里是送死。你是一步一步挪出来的' : '带着这样的伤，里头是去不得了。你扶着壁退了出来，路记下了', 1); f = { ...f, go: 0, out: 1 }; }
   if (f.go && !g.dying) { R.at++; (g.arcs = g.arcs || []).unshift({ k: 'dv', a: null, b: null, st: 0, due: g.day, v: null }); return null; }
   if (f.out) { g.run = null; const res = { ...L, prize: f.prize ? R.k : '', n: R.n, d: R.d, days: 2 + R.at, gate: f.prize && (R.k === '境' || (R.k === '府' && g.chars.me.realm === 0)) ? gateK : '' }; const wu = !(g.chars.me.root && g.chars.me.root.length) && !g.chars.me.realm; T(f.fail ? `从${R.n}逃出来，${lootLine(L, wu)}` : `从${R.n}回来：${lootLine(L, wu)}`, !!f.fail); return res; }
   return null; }
