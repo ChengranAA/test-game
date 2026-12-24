@@ -27,26 +27,26 @@ function linkOf(P, r) { if (!P) return null; if (P.next) return { k: P.next.k, p
   if (P.k === '仇') return got('那本账你翻到最后一页。封皮的夹层里，还夹着一样东西。');
   if (P.k === '图') return r() < .5 ? { k: '仇', pre: '那件事之后，你的名字传开了。有人听见这个姓，想起了一桩很多年前的旧案。' } : { k: '债', pre: '走过那一遭，你常想起自己这条命是怎么留到今天的。' };
   return r() < .5 ? got(`替${P.who}办完那件事之后，那一家人送来一只旧箱子，说是${h}留下的，他们看不懂。箱底压着一样东西。`) : { k: '寻', pre: '那一家的母亲听出了你的口音，说早年见过一个同你一样口音的人，身上也带着半样东西。' }; }
-export function make(g, r = Math.random, pow = 8, not = []) { const me = g.chars.me, B = g.book || {}, seen = B.mlSeen || [], P = g.mainPrev && g.mainPrev.owner === (g.meName || '') ? g.mainPrev : null, LK = linkOf(P, r);
+export function make(g, r = Math.random, pow = 8, not = [], gate = null) { ensureCast(g, r); const me = g.chars.me, B = g.book || {}, seen = B.mlSeen || [], P = g.mainPrev && g.mainPrev.owner === (g.meName || '') ? g.mainPrev : null, LK = linkOf(P, r);
   let k = LK ? LK.k : r() < .6 && BY[me.p && me.p.want] || pk(KS, r); if (!LK && not.includes(k)) k = KS.filter((x) => !not.includes(x))[0] || k;
   let tw = r() * 3 | 0; for (let i = 0; i < 6 && seen.includes(k + tw); i++) tw = r() * 3 | 0; if (g.book) g.book.mlSeen = [...seen, k + tw].slice(-7);
   const seed = 1 + (r() * 1e6 | 0), wf = r() < .5 ? 1 : 0, TA = pk(['山', '墓', '矿'], r), TB = pk(['墓', '矿', '府', '山'].filter((x) => x !== TA), r);
   const site = (i) => { const th = i ? TB : TA, dd = Math.min(4, 1 + i + (i && me.realm >= 1 ? 1 : 0) + (me.realm >= (i ? 3 : 2) ? 1 : 0)); return { k: th, d: dd, deep: 3 + i, seed: seed + i * 7, n: placeName(seed + i * 7, KIND[th]), what: WHAT[k][i] }; };
   const nk = pk(['coin', 'rep', 'pow'], r), need = nk === 'pow' ? { k: 'pow', v: Math.round(Math.max(10, pow * 1.3)), n: '战力' } : nk === 'rep' ? { k: 'rep', v: Math.round(Math.max(g.rep + 8, 14 + me.realm * 8)), n: '名望' } : { k: 'coin', v: Math.round(Math.max(g.coin * 1.5, 260 * (1 + me.realm * 1.5))), n: '铜钱' };
   const rel = wf ? pk(['妹妹', '姐姐', '母亲', '表妹'], r) : pk(['弟弟', '兄长', '父亲', '堂兄'], r), yrs = 6 + (r() * 14 | 0), age = /父|母/.test(rel) ? me.age + 19 + (r() * 8 | 0) : /兄|姐/.test(rel) ? me.age + 2 + (r() * 5 | 0) : Math.max(yrs + 5, me.age - 2 - (r() * 5 | 0));
-  const M1 = { k, tw, age, st: 0, f: {}, who: newName(wf), wf, rel, yrs, ...(() => { const ti = r() * TOK[k].length | 0; return { tok: TOK[k][ti], ev: k === '债' ? EV[k][ti] : pk(EV[k], r) }; })(), hook: r() * HOOK.length | 0, mid: r() * 5 | 0, v2: r() * 3 | 0, v1: r() * 4 | 0, A: site(0), B: site(1), need, pre: LK ? LK.pre : '', memo: '', owner: g.meName || '', day: g.day }; if (LK && LK.memo) M1.memo = LK.memo(M1); if (LK && LK.tell) M1.tell = LK.tell(M1); return M1; }
+  const M1 = { prize: gate ? { k: gate.k, d: gate.d } : { k: '', d: pk(['一件前人用过的法器', '一匣成色极好的丹药', '一本残缺的拳谱'], r) }, k, tw, age, st: 0, f: {}, who: newName(wf), wf, rel, yrs, ...(() => { const ti = r() * TOK[k].length | 0; return { tok: TOK[k][ti], ev: k === '债' ? EV[k][ti] : pk(EV[k], r) }; })(), hook: r() * HOOK.length | 0, mid: r() * 5 | 0, v2: r() * 3 | 0, v1: r() * 4 | 0, A: site(0), B: site(1), need, pre: LK ? LK.pre : '', memo: '', owner: g.meName || '', day: g.day }; if (LK && LK.memo) M1.memo = LK.memo(M1); if (LK && LK.tell) M1.tell = LK.tell(M1); return M1; }
 // 眼下这一章要做什么（顶上那一行）
 export function line(g, cur) { const M = g.main; if (!M || M.done) return ''; const h = `主线〔${NAMES[M.k]}〕${CN[M.st]}：`;
-  if (M.st === 0) return h + '有一件旧事，要找上门了'; if (M.st === 1 || M.st === 3) { const s = M.st === 1 ? M.A : M.B; return `${h}去${s.n}（舆图里带★的那处，险 ${s.d}）`; }
+  if (M.st === 0) return h + '有一件旧事，要找上门了'; if (M.st === 1 || M.st === 3) { const s = M.st === 1 ? M.A : M.B; return `${h}去${s.n}（舆图里带★的那处，险 ${s.d}${M.st === 3 && M.prize ? '；里头有' + (M.prize.k || M.prize.d) : ''}）`; }
   if (M.st === 2) return `${h}${M.need.n}要到 ${M.need.v}（现有 ${Math.floor(cur(g, M.need.k))}）`; return h + '等一个了断'; }
 // 每日：起线、看本钱够没够
 export function tick(g, cur, r = Math.random) { { const M0 = g.main; if (M0 && M0.done && M0.owner === (g.meName || '') && (g.mainDone || []).length < 4 && g.day > M0.done + (M0.gap || (M0.gap = 160 + (r() * 200 | 0)))) { g.mainDone = [...(g.mainDone || []), M0.k]; g.main = null; } } const A = (g.arcs = g.arcs || []), has = A.some((x) => x.k === 'main'), push = (d) => A.push({ k: 'main', a: null, b: null, st: 0, due: g.day + d, v: null });
-  if (g.main && g.main.done && g.main.owner !== (g.meName || '')) { g.main = null; g.mainDone = []; g.mainPrev = null; g.pal = null; }
-  if (!g.main) { if (g.day < (g.lifeDay || 0) + 3) return; g.main = make(g, r, cur(g, 'pow'), g.mainDone || []); if (!has) push(2 + (r() * 4 | 0)); return; }
+  if (g.main && g.main.done && g.main.owner !== (g.meName || '')) { g.main = null; g.mainDone = []; g.mainPrev = null; g.pal = null; g.cast = null; }
+  if (!g.main) { if (g.day < (g.lifeDay || 0) + 3) return; g.main = make(g, r, cur(g, 'pow'), g.mainDone || [], cur(g, 'gate')); if (!has) push(2 + (r() * 4 | 0)); return; }
   const M = g.main; if (M.done) return; M.site = M.st === 1 ? M.A : M.st === 3 ? M.B : null;
   if (M.st === 0 && !has) push(1); if (M.st === 2 && !M.t2) M.t2 = g.day; if (M.st === 2 && !has && M.beat) push(2 + (r() * 6 | 0)); else if (M.st === 2 && !has && (cur(g, M.need.k) >= M.need.v || g.day - M.t2 > 320)) push(1); if (M.st === 4 && !has) push(24 + (r() * 40 | 0)); }
 // 选过之后往前走一章
-export function adv(g, f, T, chron) { const M = g.main; if (!M || M.done || !f) return; if (f.beat) { M.beat = null; if (f.pick) (M.picks = M.picks || []).push('插曲里：' + f.pick); return; } if (f.pick) (M.picks = M.picks || [])[M.st] = f.pick; Object.assign(M.f, f.f || {}); if (f.pal && g.pal) g.pal.how = f.pal; M.st++; M.site = M.st === 1 ? M.A : M.st === 3 ? M.B : null;
+export function adv(g, f, T, chron) { const M = g.main; if (!M || M.done || !f) return; if (f.beat) { M.beat = null; if (f.pick) (M.picks = M.picks || []).push('插曲里：' + f.pick); return; } if (f.pick) (M.picks = M.picks || [])[M.st] = f.pick; Object.assign(M.f, f.f || {}); if (f.pal && g.pal) g.pal.how = f.pal; if (M.cmNow && g.cast && g.cast[M.cmNow] && f.pick) g.cast[M.cmNow].log = [...g.cast[M.cmNow].log, `〔${NAMES[M.k]}〕里你选了「${f.pick}」`].slice(-4); M.cmNow = null; M.st++; if (M.st === 4 && M.prize && !M.grant) M.grant = 1; M.site = M.st === 1 ? M.A : M.st === 3 ? M.B : null;
   if (M.st >= 5) { M.done = g.day; M.site = null; g.mainPrev = { next: M.ol && M.ol.next, truth: M.ol && M.ol.truth, end: f.end || '', k: M.k, tw: M.tw, e: M.f.e || 0, who: M.who, wf: M.wf, B: M.B.n, owner: M.owner }; chron(g, '主线', `〔${NAMES[M.k]}〕${f.end || '有了了断'}`); T(`〔${NAMES[M.k]}〕了结`); } else T(`主线〔${NAMES[M.k]}〕到了第${CN[M.st]}章`); }
 const mv = (f, end, pal, pick) => ({ adv: 1, f, end, pal, pick });
 // —— 第一章：报信的人 + 这桩旧事 + 指向第一处地方 ——
@@ -66,15 +66,15 @@ const FIND = {
 const NEEDS = { coin: '可这一趟，没有一笔钱是走不通的。', rep: '可那地方的门，不为没有名字的人开。', pow: '可凭你眼下的本事，去了也是白去。' };
 const C2 = [['把找到的东西贴身收好', {}, '你把它贴着心口放。走路的时候，它硌着你。'], ['在这里多坐了一会儿才走', { mood: 3 }, '你坐到腿麻。起来的时候，把这地方的样子记下了。'], ['把这里照原样收拾好', { rep: 1 }, '你把翻动过的东西一样样摆回去。后来的人不会知道有人来过。'], ['刻下自己的名字和日子', { mood: 1 }, '刻完你看了看，把名字又划掉了，只留了日子。']];
 function ch2(g, M, r, C) { const [cast, play] = FIND[M.k][M.v2](M), a = M.k === '债' ? 1 + M.v2 % 3 : M.v2 % 4, b = M.k === '债' ? 1 + (M.v2 + 1) % 3 : (a + 2) % 4;
-  return S(M.k === '仇' ? pk(['旧账', '旧宅'], r) : M.k === '债' ? pk(['空屋', '人去'], r) : pk(['另一半', '线头'], r), C.at, pk(['黄昏', '夜', '昼'], r), cast, [nar(M.k === '债' ? `${M.A.n}，最里头，有人搭过一间屋。` : `${M.A.n}，最里头。`), ...play, nar(NEEDS[M.need.k])], [a, b].map((i, j) => ({ t: C2[i][0], fx: { ...C2[i][1], run: { add: C.gain(1.6), out: 1 }, main: mv({ b: j }) }, play: [nar(C2[i][2])] })), `主线二：线索指向${M.B.n}；要先攒够${M.need.n}`, M.A.n); }
+  return S(M.k === '仇' ? pk(['旧账', '旧宅'], r) : M.k === '债' ? pk(['空屋', '人去'], r) : pk(['另一半', '线头'], r), C.at, pk(['黄昏', '夜', '昼'], r), cast, [nar(M.k === '债' ? `${M.A.n}，最里头，有人搭过一间屋。` : `${M.A.n}，最里头。`), ...play, ...(M.prize ? [nar(`${M.B.n}。这个名字你听过：都说那里头有${M.prize.d}。`)] : []), ...(g.cast && r() < .6 ? [nar(`出来的时候，洞口有新鲜的脚印。有人来过，比你晚半天。后来你知道，那是${g.cast.rival.n}。`)] : []), nar(NEEDS[M.need.k])], [a, b].map((i, j) => ({ t: C2[i][0], fx: { ...C2[i][1], run: { add: C.gain(1.6), out: 1 }, main: mv({ b: j }) }, play: [nar(C2[i][2])] })), `主线二：线索指向${M.B.n}；要先攒够${M.need.n}`, M.A.n); }
 // —— 第三章：本钱够了，有个中间人。这个人一世里会反复出现，记得你上回怎么待他 ——
 const MIDS = ['牙行的中人', '替人递话的', '跑单帮的', '当铺的老掌柜', '贩马的'];
 const READY = { coin: '钱凑够了。', rep: '你的名字，如今在这一带有人知道了。', pow: '你如今的本事，够格了。' };
 const TIP = { 寻: (M) => `${M.who}？有这么个人。转过几回手，最后落在${M.B.n}。那地方我们的人不去。`, 仇: (M) => `${M.who}知道你在找他。他在${M.B.n}，不躲。`, 图: (M) => `${M.B.n}那扇门，我知道怎么走到它跟前。走到跟前之后，就看你手里的东西了。`, 债: (M) => `${M.who}如今在${M.B.n}。你要去，我给你指路。到了那里看见什么，别怪我没说。` };
-function ch3(g, M, r) { const first = !(g.pal && g.pal.n0), P = g.pal || (g.pal = { n: newName(0), job: MIDS[M.mid], how: '', n0: 0 }); P.n0++; const cost = Math.max(20, Math.round((M.need.k === 'coin' ? M.need.v : 200) * .25));
+function ch3(g, M, r) { const P = ensureCast(g, r).guide, first = !P.n0; P.n0++; P.met++; M.cmNow = 'guide'; const cost = Math.max(20, Math.round((M.need.k === 'coin' ? M.need.v : 200) * .25));
   const greet = first ? `来的人自称${P.n}，是个${P.job}。他的眼睛先看你的手，再看你的脸。` : P.how === 'pay' ? `来的是${P.n}。上回你给钱痛快，他记得。` : P.how === 'force' ? `来的是${P.n}。上回你揪过他的领口，他也记得，进门先整了整衣领。` : `又是${P.n}。这些年，哪里有事，哪里就有他。`;
   const price = !first && P.how === 'force' ? cost * 2 : cost, tail = !first && P.how === 'pay' ? say('n1', '老主顾。这回先说，后收钱。', '笑') : !first && P.how === 'force' ? say('n1', '这回价钱翻一倍。领口的钱。', '平') : nar('他把话说得很客气，手一直没有离开袖子。');
-  return S(pk(['盘缠', '名帖', '磨刀', '中间人'], r), pk(['street', 'yard', 'road'], r), pk(['昼', '黄昏'], r), [G('n1', P.job, { name: P.n, age: 36 + P.n0 * 6 })], [nar(READY[M.need.k]), nar(greet), say('n1', TIP[M.k](M)), tail],
+  return S(pk(['盘缠', '名帖', '磨刀', '中间人'], r), pk(['street', 'yard', 'road'], r), pk(['昼', '黄昏'], r), [GM(g, 'n1', 'guide')], [nar(READY[M.need.k]), nar(greet), say('n1', TIP[M.k](M)), tail],
     [{ t: '给钱，买他把话说全', cost: price, fx: { coin: -price, main: mv({ c: 0 }, '', 'pay') }, play: [say('n1', pk(['有一句不收你钱：那地方，进去容易。', '我做这行，只卖真话。假话不值钱。', '钱货两清。往后再有事，还找我。'], r))] }, { t: '揪住他的领口，让他说', fx: { main: mv({ c: 1 }, '', 'force'), rep: -2 }, play: [nar('他说了，说得比收钱还快。你松手之后，他整了整领口，把你的脸仔细看了一遍。')] }, { t: '不用他，自己去摸路', fx: { main: mv({ c: 2 }, '', 'none'), xp: 3 }, play: [nar(`你早去了三天，把${M.B.n}外头的路摸了一遍。${P.n}后来听说了，托人带话：下回还是找我省事。`)] }], `主线三：${P.job}${P.n}来指路，去${M.B.n}`); }
 // —— 第四、五章：每条线三种真相，各有各的了断 ——
 const TW = {
@@ -135,70 +135,90 @@ const TW = {
       [{ t: '接来养老', fx: { join: ['n1'], main: mv({ e: 0 }, `把恩人${M.who}接来养老`), mood: 9, rep: 4 }, play: [nar(`${he(M.wf)}每天问你一遍：你是哪一个？你每天答一遍。`)] }, { t: '每季去看一回', fx: { main: mv({ e: 1 }, `年年去看恩人${M.who}`), mood: 5, rep: 2 }, play: [nar(`有的时候${he(M.wf)}认得你，有的时候不认得。不认得的时候，也留你吃饭。`)] }, { t: '立一块碑，刻上对方救过的人数', cost: 60, fx: { coin: -60, main: mv({ e: 2 }, `给恩人${M.who}立了碑`), rep: 5, mood: 4 }, play: [nar('数目是你一家一家问来的。问到第十七个，有人说：还有我。碑上的数，后来改过三回。')] }], `主线终：${M.who}想起你来了`)],
   ],
 };
+// —— 常驻人物：每一世三个有名有姓的人，各有所图，主线和日常的戏都从他们里头取角色 ——
+const CASTJ = { guide: ['游方的散修', '牙行的中人', '当铺的老掌柜', '采药的老道', '跑单帮的'], rival: ['同辈的散修', '镖局的少东', '世家的旁支子弟', '邻镇的药商'], friend: ['货郎', '樵夫', '走方郎中', '摆渡的'] };
+const CASTW = { guide: ['想借你的手，取一样他自己不敢碰的东西', '在替一个不露面的人物色人选', '欠着一笔拿命才还得清的债', '想找个能替他送终的后辈'], rival: ['同你盯着同一样东西', '认定你抢了本该是他的机缘', '要在家里人面前压过所有同辈', '怕你有一天比他走得远'], friend: ['想攒够钱赎一个人', '只想平平安安活到老', '想跟着一个靠得住的人', '在躲一个人'] };
+export const CASTN = { guide: '引路人', rival: '对头', friend: '同伴' };
+export function ensureCast(g, r = Math.random) { if (g.cast && g.cast.owner === (g.meName || '')) { g.pal = g.cast.guide; return g.cast; } const me = g.chars.me, mk = (role, f, age) => ({ role, n: newName(f), f, job: pk(CASTJ[role], r), want: pk(CASTW[role], r), age0: age, d0: g.day, met: 0, how: '', n0: 0, log: [] });
+  g.cast = { owner: g.meName || '', guide: mk('guide', 0, me.age + 10 + (r() * 12 | 0)), rival: mk('rival', r() < .3 ? 1 : 0, Math.max(16, me.age - 3 + (r() * 7 | 0))), friend: mk('friend', r() < .4 ? 1 : 0, Math.max(15, me.age - 5 + (r() * 11 | 0))) }; g.pal = g.cast.guide; return g.cast; }
+export const castAge = (g, c) => Math.min(95, Math.round(c.age0 + (g.day - c.d0) / 32));
+export const castKeys = ['guide', 'rival', 'friend'];
+const castBio = (c) => c.met ? `旧识，见过${c.met}回${c.log.length ? '；' + c.log.slice(-1)[0] : ''}` : '头一回见';
+const GM = (g, id, key) => { const c = g.cast[key]; return G(id, c.job, { name: c.n, f: c.f, age: castAge(g, c), cm: key, bio: castBio(c) }); };
+const castLine = (g, key) => { const c = g.cast[key]; return `${CASTN[key]}　${c.n}，${c.f ? '女' : '男'}，${castAge(g, c)}岁，${c.job}。图的是：${c.want}。${c.met ? `同你见过${c.met}回。${c.log.slice(-2).join('；')}` : '还没同你照过面。'}`; };
+// 日常的戏里来的那个生人，有时换成常驻的人
+const CASTRE = { guide: /修士|散修|老道|掌柜|中人|先生|道人|过路|客|老/, rival: /散修|弟子|少年|公子|同行|修士|后生|过路|客/, friend: /货郎|樵|猎|郎中|脚夫|艄|渡|汉子|村|挑|小贩|伙计|农|工|过路/ };
+export function castIn(g, sc, r = Math.random) { if (!sc || !g.cast || g.cast.owner !== (g.meName || '') || /^(arc|open|years|muse)/.test(sc.seed || '') || sc.ai || r() > .8) return sc; const T = (sc.cast || []).filter((k) => k && /^n\d/.test(k.id || '')); if (T.length !== 1 || T[0].name || /"join"|"kill"|"end"|"tie"/.test(JSON.stringify(sc.ch)) || /认出|不认得|头一回|生面孔|陌生/.test(JSON.stringify(sc.play))) return sc;
+  const k = T[0], keys = castKeys.filter((x) => CASTRE[x].test(k.job || '') && Math.abs(castAge(g, g.cast[x]) - (k.age || 30)) < 28); if (!keys.length) return sc; const key = pk(keys, r), c = g.cast[key];
+  sc.play = c.met ? [nar(`又碰上了${c.n}。`), ...sc.play] : [...sc.play, nar(`${c.f ? '她' : '他'}报了个名字：${c.n}。`)]; Object.assign(k, { name: c.n, f: c.f, age: castAge(g, c), job: c.job, cm: key, bio: castBio(c) }); c.met++; if (sc.t) c.log = [...c.log, `〔${sc.t}〕里碰过面`].slice(-4); return sc; }
 // —— 大纲：接了 AI 时，一桩主线起头先让它把来龙去脉编好。这里只管题签、格式与校验；账本上的后果仍由程序定 ——
 const TH = { 山: '深山', 墓: '古墓', 矿: '废矿', 府: '前人遗府', 境: '秘境' }, ROLE = { 寻: (M) => `你走散的${M.rel}`, 仇: () => '你的仇人', 图: () => '同这张图有牵连的一个人（可用可不用）', 债: () => '救过你命的恩人' };
 export const OL_SYS = `你是一部凡人流修仙长篇的编剧。给你一桩拖了很多年的旧事的骨架，你把它编成五章的大纲。要一环套一环：前头埋的东西后头用上；每个人有自己的算盘，没有人只是来传话的；第四章翻出来的真相，要同第一章里人人以为的不一样。只输出一个 json 对象，不要解释。
 【骨架，不许改】一、有人带来消息，指向甲地。二、你在甲地最深处找到一样东西，它指向乙地，同时留下一处对不上的疑点。三、几年后，故人上门指路去乙地；他的话里有一句是假的，或者他另有所图。四、乙地最深处，真相翻出来，并且用上第一章埋的那样小东西。五、事主或其后人找上门，了断。
-人名、地名只许用给你的，一个字不改；别的人只用营生称呼（卖炭的、守坟的老妇）。主角称“你”，没有给你的亲人就没有亲人。不提朝代。不写飞升、系统、穿越。
+人名、地名只许用给你的，一个字不改；别的人只用营生称呼，营生自己想，每桩不同。主角只称“你”，不给主角起名字，也不把给你的名字安到别人身上。没有给你的亲人就没有亲人。第一章发生在主角住处附近的集上、路上或店里，不在甲地。戏里不写具体的钱数和年数。不提朝代。不写飞升、系统、穿越。
 【要有的】truth：真相，一句话；每个人只有一个名字，不用假名、替身、同名的人。want：有名字的人各图什么。seed：伏笔，第一章里出现的一样具体的小东西或一句话，第四章回扣它。每章末的选项是你当场做的一件事，两难，各有代价，不要一好一坏。
 【要看得懂】每一章里要有一句明白话，直说这一章出了什么事：谁骗了谁、谁死了、东西在谁手里。不打哑谜，不拿意象顶替事情。
 【文字】白话，短句，句子完整。旁白只写看得见、听得见、摸得着的，不写心情，不下判断，不点题。对白每句不超过 26 字。不用“仿佛、不禁、岁月、命运、淡淡、默默、时光”。每章最后一条落在一个画面上。
 【格式】{"truth":"","want":{"事主":"","故人":""},"seed":"","c1":{"t":"二到四个字的题","p":{"job":"营生","age":40,"f":0,"name":""},"lines":["旁白句","：p 说的话"],"ch":[{"t":"选项，不超过14字","after":"选了之后当场看得见的结果，不超过40字"}]},"c2":{},"c3":{},"c4":{},"c5":{},"next":{"k":"寻|仇|图|债","pre":"这桩了结后留下的一个线头，一句话，不超过40字"}}
-p 是这一章在场的那一个人，没有就写 null；f 是 1 为女；name 只能是给你的名字，或者空。lines 是一串字符串：p 说的话以全角冒号“：”开头，别的都是旁白；每章 4 到 5 条，每条不超过 40 字；每章第一条是旁白，交代在哪里、谁在场。五章的每个选项都要写 after。
-c1、c2、c4 各两个选项。故人只在第三章露面（别的章里可以有人提到他）。c3 的 p 必须是故人，三个选项，次序固定：给钱买他的话／用强逼他说／不靠他、自己去。c5 三个选项，是三种了断，每个另加 "kind" 和 "end"：kind 取 留（把人留在身边）、赔（你自己掏钱了结）、收（你收下对方的钱）、杀（动手取命）、放（放下，不追究）、物（你得一样东西）、走（你为此出一趟远门）之一；end 是记进年谱的一句，不超过 18 字。
+p 是这一章在场的那一个人，没有就写 null；f 是 1 为女；name 只能是给你的名字，或者空。lines 是一串字符串：p 说的话以全角冒号“：”开头，别的都是旁白；以冒号开头的只能是 p 本人说的话，别人开口就写进旁白（某某说：……）；每章 4 到 5 条，每条不超过 40 字；每章第一条是旁白，交代在哪里、谁在场。五章的每个选项都要写 after。
+c1、c2、c4 各两个选项。第三章的 p 必须是引路人。对头要在第二章或第四章露一次面：抢先一步、拦路、或者开价。同伴可以在某一章帮一把，或者拖累一把。他们各自图的东西，决定他们怎么做。c3 三个选项，次序固定：给钱买他的话／用强逼他说／不靠他、自己去。c5 三个选项，是三种了断，每个另加 "kind" 和 "end"：kind 取 留（p 从此住到你身边）、赔（你掏出一笔钱给人）、收（你收下对方给的钱）、杀（你动手取了人命）、放（放下，不追究）、物（你留下一样东西）、走（你为此出一趟远门）之一，必须同选项的字面是一回事；end 是记进年谱的一句，不超过 18 字。
 next.k：寻=找一个人，仇=一桩旧仇，图=半张图或一件来历不明的东西，债=欠人的恩。事情要简单清楚：读完五章的人，能用两句话把它讲出来；有戏份的人不超过四个。json 写成紧凑的一行，全文不超过 1100 字。`;
-export function outlineReq(g, M, r = Math.random) { const me = g.chars.me, P = g.pal || (g.pal = { n: newName(0), job: MIDS[M.mid], how: '', n0: 0 }), Pv = g.mainPrev && g.mainPrev.owner === (g.meName || '') ? g.mainPrev : null, seen = (g.book && g.book.mlTruth) || [];
-  return [`【主角】${g.meName}，${me.f ? '女' : '男'}，${me.age}岁，${g.title || ''}。${me.realm ? '修行中人。' : '还是凡人。'}`,
+export function outlineReq(g, M, r = Math.random) { const me = g.chars.me, P = ensureCast(g, r).guide, Pv = g.mainPrev && g.mainPrev.owner === (g.meName || '') ? g.mainPrev : null, seen = (g.book && g.book.mlTruth) || [];
+  return [`【主角】${me.f ? '女' : '男'}，${me.age}岁，${g.title || ''}。${me.realm ? '修行中人。' : '还是凡人。'}戏里只称“你”。`,
     `【这一桩】〔${NAMES[M.k]}〕。${MEM[M.k](M)}`,
     `【事主】${M.who}，${M.wf ? '女' : '男'}，${ROLE[M.k](M)}。`,
     `【甲地】${M.A.n}（${TH[M.A.k]}）　【乙地】${M.B.n}（${TH[M.B.k]}，更险）`,
     `【第二、三章之间】你得先攒够${M.need.n}，才去得了乙地。`,
-    `【故人】${P.n}，男，${P.job}。${P.n0 ? `你同他打过${P.n0}回交道，上回你${P.how === 'pay' ? '给钱痛快' : P.how === 'force' ? '揪过他的领口' : '没用他'}。他记得。` : '这是他头一回出现。往后他还会再来。'}`,
+    `【常驻人物，这一世反复出现】\n${castKeys.map((x) => castLine(g, x)).join('\n')}${P.n0 ? `\n上回你对引路人${P.how === 'pay' ? '给钱痛快' : P.how === 'force' ? '用了强' : '没用他'}，他记得。` : ''}`,
+    `【彩头】乙地最深处，除了真相，还有${M.prize.d}——正是你眼下最缺的。所以冲着它来的不止你一个。第四章里你拿到了它，但拿到的方式要留下后患。`,
     Pv ? `【上一桩】〔${NAMES[Pv.k]}〕${Pv.truth ? `真相：${Pv.truth}。` : ''}了结：${Pv.end || ''}。${M.pre ? `留下的线头：${M.pre}——这一桩就从这个线头起。` : ''}上一桩的事主${Pv.who}如果还活着，可以再出现一次。` : '',
     seen.length ? `【别再用这些真相】${seen.join('／')}` : ''].filter(Boolean).join('\n'); }
+const clean = (g, M, t) => { t = t.replace(/甲地/g, M.A.n).replace(/乙地/g, M.B.n); if (g.meName && g.meName.length > 1) t = t.split(g.meName).join(''); return t; };
+const KFIT = { 留: /留|带|养|跟|住/, 赔: /钱|银|赔|赎|买|付/, 收: /收|拿|要/, 杀: /杀|命|动手|刀|剑/ };
 const KIND5 = ['留', '赔', '收', '杀', '放', '物', '走'], NCH = [2, 2, 3, 2, 3];
 const KINDB = ['赔', '收', '放', '走', '名', '伤'];
-function chOf(c, i, M, P, n) { const str = (x, k) => typeof x === 'string' && x.trim().length > 0 && x.length <= k; if (!c || !Array.isArray(c.lines) || !Array.isArray(c.ch) || c.ch.length < (n || NCH[i])) return '缺章' + (i + 1);
+function chOf(c, i, M, P, n, g0 = {}) { const str = (x, k) => typeof x === 'string' && x.trim().length > 0 && x.length <= k; if (!c || !Array.isArray(c.lines) || !Array.isArray(c.ch) || c.ch.length < (n || NCH[i])) return '缺章' + (i + 1);
     const lines = c.lines.map((l) => Array.isArray(l) ? (l[0] ? '：' : '') + l[1] : l).filter((l) => str(l, 80)).map((l) => /^[:：]/.test(l.trim()) ? [1, l.trim().replace(/^[:：]\s*/, '').replace(/^[“"「]|[”"」]$/g, '')] : [0, l.trim()]).filter((l) => l[1]).slice(0, 6); if (lines.length < 3) return '太短' + (i + 1);
-    let p = c.p && typeof c.p === 'object' ? { job: str(c.p.job, 12) ? c.p.job : '来人', age: Math.max(7, Math.min(95, Number(c.p.age) || 40)), f: c.p.f ? 1 : 0, name: [M.who, P && P.n].includes(c.p.name) ? c.p.name : '' } : null; if (p && p.name === M.who) p.f = M.wf; if (i === 2) p = null;
-    const ch = c.ch.slice(0, n || NCH[i]).map((h) => ({ t: str(h && h.t, 22) ? h.t.trim() : '', after: str(h && h.after, 70) ? h.after.trim() : '', kind: (n ? KINDB : KIND5).includes(h && h.kind) ? h.kind : '放', end: str(h && h.end, 30) ? h.end.trim() : '' })); if (ch.some((h) => !h.t)) return '选项' + (i + 1);
+    let p = c.p && typeof c.p === 'object' ? { job: str(c.p.job, 12) ? c.p.job : '来人', age: Math.max(7, Math.min(95, Number(c.p.age) || 40)), f: c.p.f ? 1 : 0, name: [M.who, ...(g0.cast ? castKeys.map((x) => g0.cast[x].n) : [])].includes(c.p.name) ? c.p.name : '' } : null; if (p && p.name === M.who) p.f = M.wf; if (p && g0.cast) { const key = castKeys.find((x) => g0.cast[x].n === p.name); if (key) Object.assign(p, { cm: key, job: g0.cast[key].job, f: g0.cast[key].f }); } if (i === 2) p = null;
+    const ch = c.ch.slice(0, n || NCH[i]).map((h) => ({ t: str(h && h.t, 22) ? h.t.trim() : '', after: str(h && h.after, 70) ? h.after.trim() : '', kind: (n ? KINDB : KIND5).includes(h && h.kind) && (!KFIT[h.kind] || KFIT[h.kind].test(String(h.t) + String(h.after || ''))) ? h.kind : '放', end: str(h && h.end, 30) ? h.end.trim() : '' })); if (ch.some((h) => !h.t)) return '选项' + (i + 1);
     return { t: str(c.t, 8) ? c.t.trim() : NAMES[M.k], p, lines, ch }; }
-export function outlineApply(g, M, t, parse) { if (typeof t === 'string') t = t.replace(/甲地/g, M.A.n).replace(/乙地/g, M.B.n); const j = typeof t === 'string' ? parse(t) : t, no = (w) => { M.olWhy = w; return false; }; if (!j || typeof j !== 'object') return no('格式'); const P = g.pal, str = (x, n) => typeof x === 'string' && x.trim().length > 0 && x.length <= n, C = [];
-  for (let i = 0; i < 5; i++) { const c = chOf(j['c' + (i + 1)], i, M, P); if (typeof c === 'string') return no(c); C.push(c); }
+export function outlineApply(g, M, t, parse) { if (typeof t === 'string') t = clean(g, M, t); const j = typeof t === 'string' ? parse(t) : t, no = (w) => { M.olWhy = w; return false; }; if (!j || typeof j !== 'object') return no('格式'); const P = g.pal, str = (x, n) => typeof x === 'string' && x.trim().length > 0 && x.length <= n, C = [];
+  for (let i = 0; i < 5; i++) { const c = chOf(j['c' + (i + 1)], i, M, P, 0, g); if (typeof c === 'string') return no(c); C.push(c); }
   const all = JSON.stringify(C); if (!all.includes(M.A.n) || !all.includes(M.B.n)) return no('地名'); if (/undefined|唐朝|宋朝|明朝|清朝|大明|大宋|系统|穿越/.test(all)) return no('禁词');
   M.ol = { truth: str(j.truth, 90) ? j.truth : '', seed: str(j.seed, 60) ? j.seed : '', c: C, next: j.next && KS.includes(j.next.k) && str(j.next.pre, 70) ? { k: j.next.k, pre: j.next.pre.trim() } : null };
   if (g.book && M.ol.truth) g.book.mlTruth = [...(g.book.mlTruth || []), M.ol.truth.slice(0, 40)].slice(-5); return true; }
 export async function outline(g, ask, parse, r = Math.random) { const M = g.main; if (!M || M.st !== 0 || M.ol) return false; M.olTry = 1; const t = await ask(OL_SYS, outlineReq(g, M, r), { max: 2600, temp: 1.05 }); if (g.main !== M || M.st !== 0 || M.olLate) return false; return outlineApply(g, M, t, parse); }
 // —— 大决断：隔一阵让 AI 通盘看一遍，判断这个故事眼下缺什么，改写还没演的几章，等本钱的那几年里再插一场戏 ——
 export const STEER_SYS = `你是这部凡人流修仙长篇的总编。隔一阵你把全局看一遍，做一次大决断：这个故事眼下缺什么——太顺？太散？出过场的人没有回来？主角做过的选择没有后果？真相一眼就猜到？然后决定接下来怎么走才有意思，并据此重写还没演的几章。只输出一个 json 对象。
-【规矩】已经演过的事不许改；真相可以再翻一层，但不能同演过的矛盾。主角做过的每个选择都要有后果：他上回怎么待人，人这回就怎么待他。出过场的人要回来，带着自己的算盘。第一章埋的伏笔，在第四章用上。人名、地名只许用出现过的，别的人只用营生称呼。主角称“你”。不提朝代。
+【规矩】已经演过的事不许改；真相可以再翻一层，但不能同演过的矛盾。主角做过的每个选择都要有后果：他上回怎么待人，人这回就怎么待他。出过场的人要回来，带着自己的算盘。第一章埋的伏笔，在第四章用上。人名、地名只许用出现过的，别的人只用营生称呼。主角只称“你”，不给主角起名字。戏里不写具体的钱数；年数照给你的写，不另编。不提朝代。
 【要看得懂】每一章里要有一句明白话，直说这一章出了什么事：谁骗了谁、谁死了、东西在谁手里。不打哑谜，不拿意象顶替事情。
 【文字】白话，短句，句子完整。旁白只写看得见、听得见、摸得着的，不写心情，不点题。对白每句不超过 26 字。每章最后一条落在一个画面上。
 【格式】{"why":"一句话：眼下缺什么，所以你决定怎么走","c3":{},"c4":{},"c5":{},"beat":{},"next":{"k":"寻|仇|图|债","pre":"这桩了结后留下的线头，一句话"}}
-只写要你重写的那几章。每章：{"t":"二到四个字","p":{"job":"营生","age":40,"f":0,"name":""},"lines":["旁白句","：p 说的话"],"ch":[{"t":"选项，不超过14字","after":"当场看得见的结果，不超过40字"}]}。p 是这一章在场的那一个人，没有写 null；lines 每章 4 到 5 条，每条不超过 40 字，第一条是旁白；p 说的话以全角冒号开头。
-c3 的 p 是故人，三个选项，次序固定：给钱买他的话／用强逼他说／不靠他、自己去。c4 两个选项，发生在乙地最深处。c5 三个了断，各加 "kind"（留、赔、收、杀、放、物、走之一）和 "end"（记进年谱的一句，不超过 18 字）。
+只写要你重写的那几章。每章：{"t":"二到四个字","p":{"job":"营生","age":40,"f":0,"name":""},"lines":["旁白句","：p 说的话"],"ch":[{"t":"选项，不超过14字","after":"当场看得见的结果，不超过40字"}]}。p 是这一章在场的那一个人，没有写 null；lines 每章 4 到 5 条，每条不超过 40 字，第一条是旁白；p 说的话以全角冒号开头，只能是 p 本人说的，别人开口写进旁白。
+c3 的 p 是故人，三个选项，次序固定：给钱买他的话／用强逼他说／不靠他、自己去。c4 两个选项，发生在乙地最深处。c5 三个了断，各加 "kind"（留=p 从此住到你身边、赔=你掏钱给人、收=你收下钱、杀=你取了人命、放=不追究、物=你留下一样东西、走=你出一趟远门，必须同选项字面是一回事）和 "end"（记进年谱的一句，不超过 18 字）。
 beat 是一场插曲，只在要你写的时候写：两个选项，各加 "kind"，取 赔（你掏钱）、收（你收下钱）、放（不理会）、走（出一趟门）、名（落个名声）、伤（挨一下）之一。json 写成紧凑的一行，全文不超过 900 字。`;
 export const steerDue = (g) => { const M = g.main; return !!(M && M.ol && !M.done && !M.beat && ((M.st === 2 && (M.nSteer || 0) < 3 && g.day - (M.sDay || M.day) >= (M.nSteer ? 96 : 12)) || (M.st === 4 && !M.s4))); };
 export function steerReq(g, M) { const me = g.chars.me, P = g.pal, O = M.ol, flat = (c) => c.lines.map((l) => (l[0] ? '“' + l[1] + '”' : l[1])).join(''), here = Object.values(g.chars).filter((c) => c.st === 'here' && c.id !== 'me').slice(0, 5).map((c) => `${c.name}（${c.job || ''}）`).join('、');
   const done = O.c.slice(0, M.st).map((c, i) => `${CN[i]}〔${c.t}〕${flat(c)}${(M.picks || [])[i] ? `　你选了：「${M.picks[i]}」` : ''}`), todo = O.c.slice(M.st).map((c, i) => `${CN[M.st + i]}〔${c.t}〕${flat(c)}`), extra = (M.picks || []).slice(5);
   return [`【这一桩】〔${NAMES[M.k]}〕事主${M.who}（${M.wf ? '女' : '男'}）。甲地${M.A.n}，乙地${M.B.n}。`, `【原定的真相】${O.truth}　【伏笔】${O.seed}`,
     `【已经演过的】\n${done.join('\n')}${extra.length ? '\n' + extra.join('；') : ''}`, `【还没演的，原来的打算】\n${todo.join('\n')}`,
-    `【故人】${P.n}，${P.job}。${P.how === 'pay' ? '你上回给钱痛快。' : P.how === 'force' ? '你上回对他用了强。' : P.how === 'none' ? '你上回没用他。' : ''}`,
-    `【主角近况】${g.meName}，${me.f ? '女' : '男'}，${me.age}岁，${g.title || ''}。铜钱${Math.floor(g.coin)}，名望${Math.floor(g.rep)}。${here ? '身边的人：' + here + '。' : '身边没有别人。'}${M.st === 2 ? `这桩事搁下已经${Math.max(1, Math.round((g.day - (M.t2 || M.day)) / 32))}年，你还在攒${M.need.n}。` : ''}`,
+    `【常驻人物】\n${castKeys.map((x) => castLine(g, x)).join('\n')}\n${P.how === 'pay' ? '你上回对引路人给钱痛快。' : P.how === 'force' ? '你上回对引路人用了强。' : P.how === 'none' ? '你上回没用引路人。' : ''}${M.st < 4 && M.prize ? `乙地最深处有${M.prize.d}，你要它，别人也要。` : ''}`,
+    `【主角近况】${me.f ? '女' : '男'}，${me.age}岁，${g.title || ''}。铜钱${Math.floor(g.coin)}，名望${Math.floor(g.rep)}。${here ? '身边的人：' + here + '。' : '身边没有别人。'}${M.st === 2 ? `这桩事搁下已经${Math.max(1, Math.round((g.day - (M.t2 || M.day)) / 32))}年，你还在攒${M.need.n}。` : ''}`,
     (g.chron || []).length ? `【近事】${g.chron.slice(-5).map((c) => c.x).filter(Boolean).join('；')}` : '',
     `【要你写】重写第${CN[M.st]}到五章。${M.st === 2 ? '另写一场插曲 beat：发生在搁下的这几年里，这桩事自己找上门一回——出过场的人回来、从前的选择落下后果、或者有人抢先了一步。它不了结什么，只把弦拧紧。' : '不要 beat。'}`].filter(Boolean).join('\n'); }
-export function steerApply(g, M, st0, t, parse) { if (typeof t === 'string') t = t.replace(/甲地/g, M.A.n).replace(/乙地/g, M.B.n); const j = typeof t === 'string' ? parse(t) : t; if (!j || typeof j !== 'object' || g.main !== M || M.st !== st0 || !M.ol) return false; const C = M.ol.c.slice(), P = g.pal;
-  for (let i = st0; i < 5; i++) { if (!j['c' + (i + 1)]) continue; const c = chOf(j['c' + (i + 1)], i, M, P); if (typeof c === 'string') return false; C[i] = c; }
+export function steerApply(g, M, st0, t, parse) { if (typeof t === 'string') t = clean(g, M, t); const j = typeof t === 'string' ? parse(t) : t; if (!j || typeof j !== 'object' || g.main !== M || M.st !== st0 || !M.ol) return false; const C = M.ol.c.slice(), P = g.pal;
+  for (let i = st0; i < 5; i++) { if (!j['c' + (i + 1)]) continue; const c = chOf(j['c' + (i + 1)], i, M, P, 0, g); if (typeof c === 'string') return false; C[i] = c; }
   const all = JSON.stringify(C.slice(st0)); if (/undefined|唐朝|宋朝|明朝|清朝|大明|大宋|系统|穿越/.test(all) || (st0 <= 3 && !JSON.stringify(C.slice(2, 4)).includes(M.B.n))) return false; M.ol.c = C; const str = (x, n) => typeof x === 'string' && x.trim() && x.length <= n;
   if (str(j.why, 120)) M.ol.why = j.why; if (j.next && KS.includes(j.next.k) && str(j.next.pre, 70)) M.ol.next = { k: j.next.k, pre: j.next.pre.trim() };
-  if (st0 === 2 && j.beat) { const b = chOf(j.beat, 0, M, P, 2); if (typeof b !== 'string') M.beat = b; } return true; }
+  if (st0 === 2 && j.beat) { const b = chOf(j.beat, 0, M, P, 2, g); if (typeof b !== 'string') M.beat = b; } return true; }
 export async function steer(g, ask, parse) { const M = g.main; if (!steerDue(g)) return false; const st0 = M.st; M.sDay = g.day; M.nSteer = (M.nSteer || 0) + 1; if (st0 === 4) M.s4 = 1; const t = await ask(STEER_SYS, steerReq(g, M), { max: 2200, temp: 1.05 }); return steerApply(g, M, st0, t, parse); }
 const KB = { 赔: () => ({ coin: -40, rep: 1 }), 收: () => ({ coin: 80, mood: -2 }), 放: () => ({ mood: 2 }), 走: () => ({ skip: 3, xp: 4 }), 名: () => ({ rep: 4 }), 伤: () => ({ hurt: { me: 3 }, xp: 6 }) };
-function beatScene(g, M, r) { const c = M.beat, p = c.p, cast = p ? [G('n1', p.job, { age: p.age, f: p.f, ...(p.name ? { name: p.name } : {}) })] : [];
+function beatScene(g, M, r) { const c = M.beat, p = c.p; if (p && p.cm && g.cast && g.cast[p.cm]) g.cast[p.cm].met++; const cast = p ? [p.cm && g.cast && g.cast[p.cm] ? GM(g, 'n1', p.cm) : G('n1', p.job, { age: p.age, f: p.f, ...(p.name ? { name: p.name } : {}) })] : [];
   return Object.assign(S(c.t, pk(['road', 'yard', 'street'], r), pk(['昼', '黄昏', '夜'], r), cast, c.lines.map(([s, x]) => s && p ? say('n1', x) : nar(x)), c.ch.map((h) => ({ t: h.t, ...(h.kind === '赔' ? { cost: 40 } : {}), fx: { ...KB[h.kind](), main: { beat: 1, pick: h.t } }, play: h.after ? [nar(h.after)] : [] })), `主线插曲：${c.t}`), { ai: 1 }); }
 const K5 = { 留: (p) => p ? { join: ['n1'], mood: 8, rep: 3 } : { mood: 8, rep: 3 }, 赔: () => ({ coin: -80, mood: 4, rep: 2 }), 收: () => ({ coin: 150, mood: -2 }), 杀: () => ({ rep: -3, mood: -3, xp: 6 }), 放: () => ({ mood: 6, xp: 8 }), 物: (p, t) => ({ treasure: { kind: '随', grade: 2, d: t }, xp: 10 }), 走: () => ({ skip: 6, mood: 5, xp: 6 }) };
 function olScene(g, M, r, C) { const st = M.st, c = M.ol.c[st], P = g.pal; if (st === 2) P.n0++; const p = st === 2 ? { job: P.job, name: P.n, age: Math.min(90, 36 + P.n0 * 6), f: 0 } : c.p;
-  const cast = p ? [G('n1', p.job, { age: p.age, f: p.f, ...(p.name ? { name: p.name } : {}) })] : [], play = c.lines.map(([s, x]) => s && p ? say('n1', x) : nar(x)), aft = (h) => h.after || h.end ? [nar(h.after || h.end)] : [];
+  if (st !== 2 && p && p.cm && g.cast && g.cast[p.cm]) { g.cast[p.cm].met++; M.cmNow = p.cm; } if (st === 2) { P.met++; M.cmNow = 'guide'; }
+  const cast = p ? [st === 2 ? GM(g, 'n1', 'guide') : p.cm && g.cast && g.cast[p.cm] ? GM(g, 'n1', p.cm) : G('n1', p.job, { age: p.age, f: p.f, ...(p.name ? { name: p.name } : {}) })] : [], play = c.lines.map(([s, x]) => s && p ? say('n1', x) : nar(x)), aft = (h) => h.after || h.end ? [nar(h.after || h.end)] : [];
   const base = Math.max(20, Math.round((M.need.k === 'coin' ? M.need.v : 200) * .25)), price = P && P.n0 > 1 && P.how === 'force' ? base * 2 : base;
   const ch = c.ch.map((h, i) => st === 0 ? { t: h.t, fx: { mood: 1 + i, main: mv({ a: i }, '', '', h.t) }, play: aft(h) } : st === 1 ? { t: h.t, fx: { run: { add: C.gain(1.6), out: 1 }, main: mv({ b: i }, '', '', h.t) }, play: aft(h) } : st === 2 ? [{ t: h.t, cost: price, fx: { coin: -price, main: mv({ c: 0 }, '', 'pay', h.t) }, play: aft(h) }, { t: h.t, fx: { rep: -2, main: mv({ c: 1 }, '', 'force', h.t) }, play: aft(h) }, { t: h.t, fx: { xp: 3, main: mv({ c: 2 }, '', 'none', h.t) }, play: aft(h) }][i] : st === 3 ? { t: h.t, fx: { run: { add: C.gain(1), out: 1 }, main: mv({ d: i }, '', '', h.t) }, play: aft(h) } : { t: h.t, ...(h.kind === '赔' ? { cost: 80 } : {}), fx: { ...K5[h.kind](p, c.t), main: mv({ e: i }, h.end || h.t) }, play: aft(h) });
   const at = st === 1 || st === 3 ? C.at : pk(st === 0 ? ['street', 'road', 'inn'] : ['road', 'yard', 'street'], r);

@@ -131,7 +131,7 @@ export function apply(g, fx, map = (x) => x) {
       for (let i = 0; i < res.herb; i++) g.bag[Math.min(HERBS.length - 1, Math.random() * (2 + res.d * 2) | 0)] += 1;
       if (res.prize === '山') { const i = Math.min(HERBS.length - 1, 4 + (Math.random() * 4 | 0)); g.bag[i] += 3; T(`采到了${HERBS[i].n}`); } else if (res.prize === '矿') { g.stone += 8 * res.d; g.ore += 30; T('凿下来一袋灵石'); } else if (res.gate) { g.keys[res.gate] = (g.keys[res.gate] || 0) + 1; T(`得了${res.gate}`); } else if (res.prize) apply(g, { treasure: { kind: '随', grade: Math.max(1, res.d - 1), d: `从${res.n}带出来的` }, big: 1 }, map);
       if (res.prize) { g.rep += res.d; chron(g, '探地', `从${res.n}最深处带回了东西`); } g.stats.delve = (g.stats.delve || 0) + 1; } }
-  if (fx.main && g.main) ML.adv(g, fx.main, T, chron);
+  if (fx.main && g.main) { ML.adv(g, fx.main, T, chron); const M = g.main; if (M && M.grant === 1) { M.grant = 2; const me = g.chars.me, G1 = M.prize.k && CL.GATES.some((q) => q.k === M.prize.k); if (G1) { g.keys = g.keys || {}; g.keys[M.prize.k] = (g.keys[M.prize.k] || 0) + 1; T(`从${M.B.n}带回了${M.prize.k}`); } else if (canCult(me) && me.realm > 0) { g.stone += 6 * (me.realm + 1); T(`从${M.B.n}带回了${M.prize.d}，折成灵石 ${6 * (me.realm + 1)}`); } else { g.coin += 180; T(`从${M.B.n}带回了${M.prize.d}，换了 180 文`); } } }
   if (fx.way === 'stay' && g.way) { g.way = null; g.wayEnd = g.day; g.title = '落了脚的人'; T('落了脚'); }
   for (const [id, k] of ents(fx.settle)) { const c = C(id); if (c) settle(g.book, c.id, String(k)); }
   if (fx.raid && !g.way && !(g.raidCd > g.day) && !g.raid) { const f = g.facs.find((q) => q.id === fx.raid.who || q.n === fx.raid.who); g.raid = { who: f ? f.id : '', n: f ? f.n : String(fx.raid.who || '一伙马贼').slice(0, 8), day: g.day + clamp(num(fx.raid.days, 12) || 4, 2, 12), pow: Math.round(clamp(defense(g) * rnd(.6, 1.25), 12, 900)) }; T(`${g.raid.n}要来寻仇`, 1); }
@@ -193,9 +193,10 @@ export function checkTier(g, M = () => {}) { const n = Object.keys(g.bld).length
 export const delveSites = (g) => DV.sites(g).map((s) => ({ ...s, line: DV.siteLine(g, s, power) }));
 export const delveStart = (g, i) => DV.start(g, i, power);
 export const delveRoom = (g, r) => DV.room(g, r, power, (g2, r2, C) => ML.scene(g2, r2, C));
-const mainCur = (g, k) => k === 'pow' ? power(g, g.chars.me) : g[k] || 0;
+const mainCur = (g, k) => k === 'pow' ? power(g, g.chars.me) : k === 'gate' ? CL.lacks(g) : g[k] || 0;
 export const mainScene = (g, r) => ML.scene(g, r);
 export const mainLine = (g) => ML.line(g, mainCur);
+export const castOf = (g) => g.cast && g.cast.owner === (g.meName || '') ? ML.castKeys.map((k) => ({ ...g.cast[k], key: k, title: ML.CASTN[k], age: ML.castAge(g, g.cast[k]) })) : [];
 export const mainOutline = (g, ask, parse) => ML.outline(g, ask, parse);
 export const mainSteerDue = (g) => ML.steerDue(g), mainSteer = (g, ask, parse) => ML.steer(g, ask, parse);
 export function goal(g) { const ml = !g.run && !g.raid && ML.line(g, mainCur), w = g.chars.me.hurt > 8 && !g.run ? `${woundOf(g.chars.me)}，还要养约 ${(woundLine(g).match(/约 (\d+)/) || [])[1]} 日` : ''; return (w ? w + '｜' : '') + (ml || goal0(g)); }

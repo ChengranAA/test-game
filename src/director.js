@@ -1,3 +1,4 @@
+import { castIn } from './mainline.js';
 // 导演：每隔几天出一场戏。有 AI 就让 AI 照世界观与账本现编；没有就由下面的「戏胚」现拼。
 // 戏胚不是写死的故事：它只规定“这场戏要露出某人藏着的哪一面”，人、物、话都从账本里取，所以每一场都不同。
 // 输出格式与 ai.js 里 SYS 规定的完全一样，演出只认这一种格式。
@@ -122,7 +123,7 @@ const LOWLY = new Set(['sick', 'ill', 'ail', 'tax', 'plague', 'beast', 'herb']);
 // 人在路上的时候，戏文里的“园子”“家业”换个说法
 const WAYW = [[/守着家业，过/g, '照旧这么走着，过'], [/出门走(.{1,3})年，看看别处/g, '往更远处走$1年'], [/回到(药园|园子|家里|园里)/g, '回到歇脚的地方'], [/园门口|门口/g, '路边'], [/(药园|园子)里的草比人高/g, '走过的路已经认不出了'], [/(药园|园子)里/g, '歇脚的地方'], [/药园|园子/g, '歇脚的地方'], [/东家/g, '这位客人']];
 const wayfix = (g, sc) => { if (!g.way || !sc || sc.seed === 'open') return sc; const f = (x) => typeof x === 'string' ? WAYW.reduce((s, [a, b]) => s.replace(a, b), x) : Array.isArray(x) ? x.map(f) : x; sc.play = f(sc.play); for (const c of sc.ch || []) { c.t = f(c.t); if (c.play) c.play = f(c.play); } return sc; };
-export function localScene(g, r = Math.random) { return wayfix(g, readdr(g, voice(g, roam(localScene0(g, r), r)))); }
+export function localScene(g, r = Math.random) { return castIn(g, wayfix(g, readdr(g, voice(g, roam(localScene0(g, r), r)))), r); }
 // 一场戏的“指纹”：前几句旁白与对白，抹掉人名。指纹见过，就算换了人也是同一场戏，不再演
 const sigOf = (g, sc) => { let t = (sc.play || []).filter((b) => b[0] === 'nar' || b[0] === 'say').slice(0, 4).map((b) => b[0] === 'nar' ? b[1] : b[2]).join('|'); for (const c of Object.values(g.chars)) if (c.name) t = t.split(c.name).join('某'); t = t.replace(/[大二三四五六七八九十老小]?[哥姐爷娘叔婶伯嫂]|东家|当家的|师父|掌柜的?|先生|道长|姑娘|小哥|老丈|婆婆/g, '某'); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 2147483647; return h; };
 const spanOf = (g) => { const B = g.book; if (!B) return 0; const key = (B.cur ? B.cur.life : 0) + ':' + (g.gen || 1); if (B.spanKey !== key) { B.spanKey = key; B.span = (B.span || 0) + 1; } return B.span; };
