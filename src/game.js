@@ -44,7 +44,7 @@ export class World {
   }
   // 过一天的账。返回当天的消息，以及“有没有值得停下来看的事”
   dayCore() { const g = this.g, k = Math.min(HERBS.length - 1, (Math.random() * (2 + g.tier * 2)) | 0); g.bag[k] += 2; g.coin += S.stipend(g);
-    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 2) { this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
+    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 2) { g.raidCd = g.day + 100; this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
     if (g.day >= (g.nextEv || 2) || arcDue(g)) { g.nextEv = g.day + gap(g); this.due = 1; } return { out, stop: stop || !!g.dying || !!this.due || out.some((m) => m.tone === 'bad') }; }
   newDay() { const g = this.g, s0 = S.season(g), { out } = this.dayCore(); for (const m of out.slice(0, 3)) this.ui.toast(m.text, m.tone === 'bad'); for (const m of (g.learnt || []).slice(0, 1)) this.ui.toast(m.t); if (m0(out)) A.play('coin');
     if (S.season(g) !== s0) this.turn(); else this.sync(); if (g.dying) return this.last(); saveGame(g); saveBook(g.book); this.hud(); }
@@ -92,7 +92,7 @@ export class World {
     // 打一场：按战力掷，不长演
     const fight = async (b) => { const foes = (b[2] || []).map((id) => g.chars[m(id)]).filter(Boolean), mine = ['me', ...(b[1] || []).filter((x) => x !== 'me').map(m)].map((id) => g.chars[id]).filter(Boolean), pa = mine.reduce((s, c) => s + S.power(g, c), 0), pb = foes.reduce((s, c) => s + S.power(g, c), 0) || 20; for (let k = 0; k < 3; k++) { for (const c of [...mine, ...foes]) { const a = e.actors.get(c.id); if (a) a.play(k % 2 ? 'slash' : 'guard'); } e.shake(4); A.play('hit'); await e.wait(.55); } return pa * (.7 + Math.random() * .6) >= pb; };
     let won = null; for (const b of sc.play.slice(0, 14)) { if (b[0] === 'battle') won = await fight(b); else await beat(b); }
-    const list = sc.ch.slice(0, 4).map((c) => { const cost = c.cost || (c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); return { t: String(c.t).slice(0, 30), cost: cost ? `${Math.round(cost)} 文` : '', no: cost > g.coin, omen: c.om ? String(c.om).slice(0, 16) : '' }; }); if (list.every((c) => c.no)) list[0].no = false;
+    const list = sc.ch.slice(0, 4).map((c) => { const cost = c.cost || (!c.free && c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); return { t: String(c.t).slice(0, 30), cost: cost ? `${Math.round(cost)} 文` : '', no: cost > g.coin, omen: c.om ? String(c.om).slice(0, 16) : '' }; }); if (list.every((c) => c.no)) list[0].no = false;
     const ix = await ui.choice(list), ch = sc.ch[ix]; let fx = ch.fx || {}; for (const b of (ch.play || []).slice(0, 8)) { if (b[0] === 'battle') won = await fight(b); else await beat(b); }
     if (won != null && (ch.win || ch.lose)) { await run(won ? ch.win : ch.lose); fx = { ...fx, ...((won ? ch.fxw : ch.fxl) || {}) }; }
     const tags = S.apply(g, fx, m); for (const t of tags.slice(0, 5)) ui.toast(t.t, t.bad); for (const id of sc.mark || []) if (g.chars[id]) g.chars[id].soulSeen = 1;
