@@ -26,7 +26,7 @@ export const ORIGINS = {
 };
 const WXS = '金木水火土'.split('');
 export function begin(g, r = Math.random, force) {
-  const me = g.chars.me, K = Object.keys(ORIGINS), B = g.book || {}, lo = B.lastOrg, wt = (x) => x === lo ? (x === 'fan' ? ORIGINS[x].w * .4 : 0) : ORIGINS[x].w, tot = K.reduce((s, k) => s + wt(k), 0); let q = r() * tot, k = K[0]; for (const x of K) if ((q -= wt(x)) < 0) { k = x; break; } if (force && ORIGINS[force]) k = force; if (g.book) g.book.lastOrg = k;
+  const me = g.chars.me, K = Object.keys(ORIGINS), B = g.book || {}, lo = B.lastOrg, wt = (x) => x === lo ? (x === 'fan' ? ORIGINS[x].w * .4 : 0) : ORIGINS[x].w, tot = K.reduce((s, k) => s + wt(k), 0); let q = r() * tot, k = K[0]; for (const x of K) if ((q -= wt(x)) < 0) { k = x; break; } if (force && ORIGINS[force]) k = force; if (g.book) g.book.lastOrg = k; if (g.book && me.p) { if (me.p.want && me.p.want === g.book.lastWant) { const W = ['财', '名', '安', '仇', '寻', '恩', '游', '家', '艺', '赎'].filter((w) => w !== me.p.want); me.p.want = W[r() * W.length | 0]; } g.book.lastWant = me.p.want; }
   const O = ORIGINS[k]; g.org = k; g.keys = {}; g.climb = { seen: {}, open: 64 + (r() * 96 | 0), rift: 500 + (r() * 400 | 0), merit: 0 }; if (!me.p) return k;
   if (k === 'fan') { me.p.root = 0; me.p.wx = ''; me.realm = 0; return k; }
   const n = O.root[0] + (r() * (O.root[1] - O.root[0] + 1) | 0); me.p.root = n; me.p.wx = [...WXS].sort(() => r() - .5).slice(0, 6 - n).join(''); me.realm = O.realm; me.xp = O.xp || 0;
