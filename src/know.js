@@ -29,7 +29,7 @@ export const guise = (c) => /魔|邪|逃|贼|盗|刺客|细作/.test(c.job) ? '�
 export function learn(g, c, k) {
   if (!c || c.id === 'me') return null; const kn = K(c), p = c.p || {}, n = kn.name || c.st === 'here' ? c.name : call(c);
   if (k === 'name') { if (kn.name) return null; kn.name = 1; return `他叫${fullName(c)}。`.replace('他', c.f ? '她' : '他'); }
-  if (k === 'tie') { const t = hidTie(g, c); if (!t) return null; t.kn = 1; const o = g.chars[t.a === c.id ? t.b : t.a], s = `你才知道，${n}与${o.name}是${t.k === '仇' ? '仇家' : t.k === '情' ? '有情的' : t.k}。`; see(c, s, g.day); return s; }
+  if (k === 'tie') { const t = hidTie(g, c); if (!t) return null; t.kn = 1; const o = g.chars[t.a === c.id ? t.b : t.a]; if (t.k === '情') { const sp = [c, o].find((q) => (g.ties || []).some((x) => x.k === '夫妻' && (x.a === 'me' && x.b === q.id || x.b === 'me' && x.a === q.id))); if (sp && !(g.arcs = g.arcs || []).some((x) => x.k === 'affair')) g.arcs.push({ k: 'affair', a: sp.id, b: sp === c ? o.id : c.id, st: 0, due: g.day + 2, v: null }); } const s = `你才知道，${n}与${o.name}是${t.k === '仇' ? '仇家' : t.k === '情' ? '有情的' : t.k}。`; see(c, s, g.day); return s; }
   if (k === 'tr' || k === 'sk') { const o = open(g, c, [k])[0]; if (!o) return null; k = o; }
   if (kn[k]) return null;
   if (k.startsWith('tr:')) { const OPP = { 勤勉: '懒散', 懒散: '勤勉', 聪慧: '愚钝', 愚钝: '聪慧' }; if (OPP[k.slice(3)] && kn['tr:' + OPP[k.slice(3)]]) return null; if (!c.tr.includes(k.slice(3)) || (c.age < 16 && ['美', '好酒', '好色', '好赌'].includes(k.slice(3)))) return null; kn[k] = 1; const s = `你看出来了，${n}${TRSAY[k.slice(3)] || '这人' + k.slice(3)}。`; see(c, s, g.day); return s; }

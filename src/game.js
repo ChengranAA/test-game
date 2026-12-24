@@ -44,7 +44,7 @@ export class World {
   }
   // 过一天的账。返回当天的消息，以及“有没有值得停下来看的事”
   dayCore() { const g = this.g, k = Math.min(HERBS.length - 1, (Math.random() * (2 + g.tier * 2)) | 0); g.bag[k] += 2; g.coin += S.stipend(g);
-    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day) { this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
+    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 2) { this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
     if (g.day >= (g.nextEv || 2) || arcDue(g)) { g.nextEv = g.day + gap(g); this.due = 1; } return { out, stop: stop || !!g.dying || !!this.due || out.some((m) => m.tone === 'bad') }; }
   newDay() { const g = this.g, s0 = S.season(g), { out } = this.dayCore(); for (const m of out.slice(0, 3)) this.ui.toast(m.text, m.tone === 'bad'); for (const m of (g.learnt || []).slice(0, 1)) this.ui.toast(m.t); if (m0(out)) A.play('coin');
     if (S.season(g) !== s0) this.turn(); else this.sync(); if (g.dying) return this.last(); saveGame(g); saveBook(g.book); this.hud(); }
