@@ -8,7 +8,7 @@ const G = (id, job, o = {}) => ({ id, job, f: 0, age: 30, pos: 'IN', ...o });
 const S = (t, at, sky, cast, play, ch, note) => ({ t, at, sky, cast, play, note, ch: ch.map((c) => { const fx = { ...(c.fx || {}), big: 1 }, o = { ...c, fx }; if (fx.th) { o.th = fx.th; delete fx.th; } if (fx.stone < 0 && !o.cost) o.costStone = -fx.stone; return o; }) });
 const fac = (g, id) => ((g.facs || []).find((f) => f.id === id) || {}).n || { qh: '山上的宗门', cy: '魔门', wb: '万宝楼', js: '药行' }[id] || '那边';
 const reg = (g, id) => ((g.regs || {})[id] || {}).n || '外头';
-const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0));
+const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0 && !c.p.rootHid));
 
 // —— 出身 ——
 // w 权重；root 灵根档（0 凡骨…5 天灵根）；realm 起手境界；why 开场那句来历；th 开局就悬着的一件事
@@ -39,8 +39,8 @@ const WXS = '金木水火土'.split('');
 export function begin(g, r = Math.random, force) {
   const me = g.chars.me, K = Object.keys(ORIGINS), B = g.book || {}, lo = B.lastOrg, wt = (x) => x === lo ? (x === 'fan' ? ORIGINS[x].w * .4 : 0) : ORIGINS[x].w, tot = K.reduce((s, k) => s + wt(k), 0); let q = r() * tot, k = K[0]; for (const x of K) if ((q -= wt(x)) < 0) { k = x; break; } if (force && ORIGINS[force]) k = force; if (g.book) g.book.lastOrg = k; if (g.book && me.p) { if (me.p.want && me.p.want === g.book.lastWant) { const W = ['财', '名', '安', '仇', '寻', '恩', '游', '家', '艺', '赎'].filter((w) => w !== me.p.want); me.p.want = W[r() * W.length | 0]; } g.book.lastWant = me.p.want; }
   const O = ORIGINS[k]; g.org = k; g.keys = {}; g.climb = { seen: {}, open: 64 + (r() * 96 | 0), rift: 500 + (r() * 400 | 0), merit: 0 }; if (!me.p) return k;
-  if (k === 'fan') { me.p.root = 0; me.p.wx = ''; me.realm = 0; return k; }
-  const n = O.root[0] + (r() * (O.root[1] - O.root[0] + 1) | 0); me.p.root = n; me.p.wx = n ? [...WXS].sort(() => r() - .5).slice(0, 6 - n).join('') : ''; me.realm = O.realm; if (O.way) g.way = { seed: 1 + (r() * 1e6 | 0), kind: '野', n: '', until: 0 }; me.xp = O.xp || 0;
+  if (k === 'fan') { const x = r(), n = x < .04 ? 5 : x < .12 ? 3 : x < .3 ? 1 + (r() * 2 | 0) : 0; me.p.root = n; me.p.wx = n ? [...WXS].sort(() => r() - .5).slice(0, 6 - n).join('') : ''; if (n) me.p.rootHid = 1; me.realm = 0; return k; }
+  const n = O.root[0] + (r() * (O.root[1] - O.root[0] + 1) | 0); me.p.root = n; me.p.wx = n ? [...WXS].sort(() => r() - .5).slice(0, 6 - n).join('') : ''; me.realm = O.realm; if (k === 'lu' && n) me.p.rootHid = 1; if (O.way) g.way = { seed: 1 + (r() * 1e6 | 0), kind: '野', n: '', until: 0 }; me.xp = O.xp || 0;
   g.coin = O.coin; g.stone = O.stone; g.rep = O.rep || 0; g.title = O.title; if (k === 'mo') me.job = '魔修'; else if (k === 'san') me.job = '散修'; else me.job = O.job || '外门弟子'; if (O.way && !n) me.job = '行脚的'; if (O.age) me.age = O.age[0] + (r() * (O.age[1] - O.age[0] + 1) | 0); else if (me.age > 26 || me.age < 16) me.age = 16 + (r() * 9 | 0); if (O.sect) { g.sect = 'qh'; const f = g.facs.find((x) => x.id === 'qh'); if (f) f.att = k === 'shao' ? 15 : k === 'jiao' || k === 'lao' ? 45 : 30; } if (PO[k]) { g.climb.orgI = 0; g.climb.orgAt = g.day + 10 + (r() * 10 | 0); } if (O.hunted) { const f = g.facs.find((x) => x.id === 'cy'); if (f) f.att = -40; } if (k === 'shao') g.keys['筑基丹'] = 1;
   return k;
 }

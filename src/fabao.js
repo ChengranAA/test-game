@@ -45,3 +45,8 @@ export function yearly(g, T, addT, hasT) { const b = norm(g.bm); if (!b) return;
 export function options(g) { const R = rank(g), a = forge(g), alt = R.find(([k]) => k !== a.fam)[0], b = forge(g, { bentK: alt, against: 1, salt: 5 });
   const dead = Object.values(g.chars).filter((c) => c.id !== 'me' && c.token && (c.st === 'dead' || (c.love || 0) >= 60)).sort((x, y) => (y.st === 'dead') - (x.st === 'dead') || (y.love || 0) - (x.love || 0))[0];
   return { a, b, alt, tok: dead ? { n: dead.token, who: dead.name, id: dead.id, dead: dead.st === 'dead' } : null, why: WHY[a.fam], whyAlt: WHY[alt] }; }
+
+// 形制在斗法里怎么动
+const VERB = [[/剑|刀|匕|戟|梭/, '划出一道弧光'], [/针|钉|锥/, '散成一片细光，没有声音'], [/钟|鼎/, '迎风涨大，当头罩了下去'], [/盾|甲|伞/, '横着撞了过去'], [/幡/, '一展，黑气漫了半边天'], [/镜/, '转了半面，照定了对面'], [/丝|结/, '已经缠在了对面的腕上'], [/面具|纱|斗篷/, '把你的身形遮没了，再出现时已在对面身后'], [/扇/, '只扇了一下'], [/灯/, '亮了一亮，四下里的影子都往后退'], [/葫芦|钵|匣/, '口朝下一倾'], [/莲台|拂尘/, '轻轻一拂，对面的法术散了一半'], [/轮|钩|环/, '转着飞出去，绕了一个弯'], [/印/, '迎风就长，砸了下去'], [/算盘/, '珠子自己拨了三下，对面的灵力就乱了一息'], [/秤/, '秤杆一沉，对面的身子跟着矮了三寸'], [/钱/, '滴溜溜飞出去，打在对面的护罩上，叮的一声'], [/琴|鼓|铃/, '响了一声，对面的手抖了一下'], [/旗|冠/, '一卷，风往一边倒'], [/珠|砂/, '无声无息，已经到了对面身后'], [/罗盘|尺|舟/, '指定了对面，再没有偏过'], [/簪|镯|梳/, '从你袖里飞出去，快得你自己也没看清']];
+export const verb = (b) => { if (!b) return ''; for (const [re, t] of VERB) if (re.test(b.form || '')) return `你的${b.n}${t}。`; return `你的${b.n}动了。`; };
+export const style = (b) => !b ? '' : /钟|鼎|印|秤/.test(b.form) ? 'press' : /幡|面具|纱|斗篷|珠|砂/.test(b.form) ? 'veil' : /针|钉|锥|钱/.test(b.form) ? 'rain' : /丝|结|环|钩|轮/.test(b.form) ? 'bind' : /灯|莲台|拂尘|葫芦|钵/.test(b.form) ? 'light' : /琴|鼓|铃|旗|冠|扇/.test(b.form) ? 'wave' : /镜|罗盘|尺|舟|算盘|匣/.test(b.form) ? 'lock' : 'blade';
