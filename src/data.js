@@ -35,7 +35,7 @@ export const PILLS = [
 export const Q = ['下品', '中品', '上品', '极品'], QK = [.7, 1, 1.7, 2.8];
 export const REALMS = [
   { n: '凡人', xp: 60, pow: 0, life: 72, brk: 90 }, { n: '炼气', xp: 260, pow: 12, life: 100, brk: 62 }, { n: '筑基', xp: 1600, pow: 34, life: 200, brk: 48 },
-  { n: '金丹', xp: 6000, pow: 80, life: 420, brk: 38 }, { n: '元婴', xp: 24000, pow: 170, life: 900, brk: 28 }, { n: '化神', xp: 90000, pow: 340, life: 1800, brk: 18 }, { n: '渡劫', xp: 1e9, pow: 640, life: 3000, brk: 0 }];
+  { n: '金丹', xp: 6000, pow: 80, life: 500, brk: 38 }, { n: '元婴', xp: 24000, pow: 170, life: 1000, brk: 28 }, { n: '化神', xp: 90000, pow: 340, life: 2000, brk: 18 }, { n: '渡劫', xp: 1e9, pow: 640, life: 3000, brk: 0 }];
 // —— 功法：el 决定打斗特效 ——
 export const ELS = { 剑: 0xdff6ff, 火: 0xff8a3a, 雷: 0xd8c8ff, 冰: 0xa8e4ff, 毒: 0x9ade5a, 影: 0xb070d0, 木: 0x8fe0a0, 金: 0xffd873 };
 export const ARTS = [

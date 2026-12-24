@@ -11,7 +11,7 @@ const reg = (g, id) => ((g.regs || {})[id] || {}).n || '外头';
 const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0));
 
 // —— 出身 ——
-// w 权重；root 灵根档（0 凡骨…5 单灵根）；realm 起手境界；why 开场那句来历；th 开局就悬着的一件事
+// w 权重；root 灵根档（0 凡骨…5 天灵根）；realm 起手境界；why 开场那句来历；th 开局就悬着的一件事
 export const ORIGINS = {
   fan: { n: '凡骨', w: 20 },
   san: { n: '散修', w: 20, title: '散修', root: [1, 2], realm: 0, coin: 12, stone: 0,
@@ -25,7 +25,7 @@ export const ORIGINS = {
   // 起点就高的两种：什么都有的天骄，和已经结丹的长老。他们的戏不在“往上爬”，在“守得住守不住、认不认”
   jiao: { n: '天骄', w: 7, title: '少宗主', job: '少宗主', root: [5, 5], realm: 2, xp: 200, coin: 3000, stone: 300, rep: 40, sect: 1, age: [19, 24], stipend: [30, .4],
     kit: { tier: 1, food: 600, wood: 200, ore: 60, people: [{ job: '护道老仆', age: [95, 130], realm: 2, love: 60, loyal: 92, fight: 26 }, { job: '侍从', age: [16, 20], love: 45, loyal: 80 }, { job: '别府管事', age: [40, 55], love: 25, loyal: 62 }], bld: ['house', 'field', 'shop', 'inn', 'cell', 'array'] },
-    why: (g) => `你是${fac(g, 'qh')}宗主的独${g.chars.me.f ? '女' : '子'}，单灵根，不到二十岁筑基。宗门把山下最好的一片灵地划给你做别府，丹药、功法、护道的人，一样不缺。`, th: '你有的东西，没有一样是自己挣来的' },
+    why: (g) => `你是${fac(g, 'qh')}宗主的独${g.chars.me.f ? '女' : '子'}，天灵根，不到二十岁筑基。宗门把山下最好的一片灵地划给你做别府，丹药、功法、护道的人，一样不缺。`, th: '你有的东西，没有一样是自己挣来的' },
   lao: { n: '宗门长老', w: 6, title: '长老', job: '长老', root: [3, 4], realm: 3, xp: 900, coin: 2000, stone: 400, rep: 60, sect: 1, age: [140, 200], stipend: [40, .6],
     kit: { tier: 1, food: 800, wood: 300, ore: 120, people: [{ job: '亲传弟子', age: [26, 40], realm: 2, pupil: 1, love: 55, loyal: 85 }, { job: '记名弟子', age: [15, 19], realm: 1, pupil: 1, love: 35, loyal: 70 }, { job: '执事', age: [45, 70], realm: 1, love: 20, loyal: 60 }, { job: '丹房管事', age: [35, 60], love: 20, loyal: 65 }, { job: '庄头', age: [30, 55], love: 15, loyal: 60 }], bld: ['house', 'field', 'shop', 'cell', 'dan', 'array', 'gate'] },
     why: (g) => `你是${fac(g, 'qh')}的长老，结丹已经一百多年。宗主之位空着，三位长老谁也不肯先开口。山下这处别府是你的，弟子、丹房、月例，都有人替你管着。`, th: '宗主之位空着，三位长老谁也不服谁' },
