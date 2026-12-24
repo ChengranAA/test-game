@@ -74,6 +74,50 @@ const HELP = { kit: ['火把换到第二根了。', '你把绳子在石头上多
 const FLAV = { 寻: ['石壁上有人用石子划过道道，一道一道，像在数日子。', '地上有一只很小的鞋印，早就干了。', '壁脚下垒着三块石头，是小孩子搭灶的样子。'], 仇: ['壁上有刀砍过的旧痕。砍的人个子不高。', '你认得这里的一种气味。很多年前闻过。', '地上有烧过纸的灰，灰是分三堆烧的。'], 图: ['这一段的走向，同图上画的分毫不差。', '图上在这里点了一个墨点。你低头看，脚下果然有一道刻痕。', '图上这一处被人用指甲划过，划的人大概也在这里犹豫过。'], 债: ['有人在这里歇过脚，石头垒的灶还在。', '灶边压着半截草绳，打的是背人用的那种结。', '壁上有人拿炭写了一个日子，底下画了一横，像记着救了一个。'] };
 // 一趟一个故事：口子上起头，第二层见真章，选了什么，最里头和出来的时候各有回应
 const TALES = [
+  { t: '壁上的正字',
+    hook: [nar('口子里头的壁上，有人拿炭画着正字。一道一道，画到第七个，没有画完。'), nar('炭条还搁在底下的石头上，没有受潮。')],
+    turn: { t: '躲着的人', cast: '躲在里头的账房', age: 45, play: [['act', 'n2', 'cower'], ['move', 'me', 'n2', 'sneak'], nar('他缩在一道石缝里，膝上摊着一本账，账页叫汗浸得发软。'), say('n2', '外头是不是有人问起我？问的人，是不是提着棍子？', '惊'), nar('他没有等你答。他把账本合上，又打开，像是不知道该拿它怎么办。')],
+      ch: [{ k: 'hide', t: '留些干粮，出去只当没见过', add: 0, play: [['act', 'me', 'throw'], ['act', 'n2', 'bow'], say('n2', '账是真的。就因为是真的，他们才要找我。')] },
+        { k: 'sell', t: '记下这道石缝，出去领赏', om: '外头有人悬着赏', add: 0, play: [['act', 'me', 'think'], nar('你什么也没有说，只多看了一眼石缝上头那块像马鞍的石头。他看见你在看。')] },
+        { k: 'book', t: '问他要那本账', om: '捏在手里，是个把柄', add: .2, play: [['act', 'me', 'point'], ['act', 'n2', 'hold'], nar('他抱了一会儿，递过来了。他说：拿走也好。它在我手里，我睡不着。')] }] },
+    after: { hide: '你包袱里的干粮少了一半。往里走，脚步倒轻了些。', sell: '那块像马鞍的石头，你走出很远还记得它的样子。', book: '那本账贴着你的胸口，纸是潮的。' },
+    end: { hide: ['你想起石缝里那个人，这会儿该把干粮吃到第二块了。'], sell: ['你算了算赏钱，又算了算这一趟的出息。差不多。'], book: ['账本里夹着一张小孩子画的画，画的是一个人打算盘。'] },
+    out: { hide: { fx: { rep: 2, mood: 3, trump: { k: '情', n: '躲债账房的一句话' } }, play: [nar('口子外果然有两个提棍子的。问你里头见没见着人。你摇了摇头。'), nar('过了半个月，有人往你门缝里塞了一张纸，上头只有一行字：往后要查谁的账，言语一声。')] },
+      sell: { fx: { coin: 90, mood: -5 }, play: [nar('你说了那块像马鞍的石头。提棍子的数了钱给你，数得很痛快。'), nar('他被拖出来的时候，没有看你。他一直在回头看那面画着正字的壁。')] },
+      book: { fx: { trump: { k: '柄', n: '一本真账' } }, play: [nar('口子外有两个提棍子的。你没有理他们。'), nar('账本你夜里翻了一遍。里头的名字，有三个是你在街上要让路的。')] } } },
+  { t: '认路的狗',
+    hook: [['beast', 'b2', '犬', 'X1'], nar('一条瘦狗蹲在口子上。见你来，它站起来往里走了几步，回头等你。'), nar('你不走，它也不走。')],
+    turn: { t: '狗停下的地方', play: [['beast', 'b2', '犬', 'C'], ['move', 'me', 'C', 'walk'], nar('狗带你绕过了两处你自己不会走的岔口，在一具遗骸跟前趴下了。'), ['act', 'me', 'kneel'], nar('遗骸的手搭在一只小包上。包不大，系得很紧。狗把下巴搁在那只手上。')],
+      ch: [{ k: 'bury', t: '连包一起埋了', add: 0, fx: { mood: 3 }, play: [['act', 'me', 'hammer'], ['act', 'me', 'bow'], nar('你没有解那只包。土盖上去的时候，狗在旁边看着，没有叫。')] },
+        { k: 'take', t: '包拿走，人埋了', add: .7, play: [['act', 'me', 'hold'], ['act', 'me', 'hammer'], nar('你解开那只手，比你想的容易。狗看着你，尾巴停了。')] },
+        { k: 'lead', t: '埋了人，唤狗跟你走', add: 0, play: [['act', 'me', 'hammer'], ['act', 'me', 'wave'], nar('你唤了它两声。它站起来，又回头看了看那堆新土。')] }] },
+    after: { bury: '狗没有跟来。你往里走，身后很安静。', take: '那只小包系在你腰上。狗跟了你一段，隔着十来步。', lead: '狗走在你前头，遇到岔口就停下来等你。' },
+    end: { bury: ['你想，它大概还趴在那里。'], take: ['你解开小包看了一眼：一把梳子，半块饼，几粒碎银。'], lead: ['狗在最里头转了一圈，打了个喷嚏，像是说：就这些。'] },
+    out: { bury: { fx: { rep: 2 }, play: [nar('出来的时候，狗在口子上等你。它闻了闻你的手，又往里去了。'), nar('它还要守着。')] },
+      take: { fx: { mood: -3 }, play: [nar('狗跟到口子上就停了。你走出很远回头，它还蹲在那里，看的是你腰上那只包。')] },
+      lead: { fx: { mood: 6, th: ['从洞里带回来一条认路的狗'] }, play: [['beast', 'b2', '犬', 'X1'], nar('狗跟着你出了口子，在日头底下站了一会儿，眯起了眼。'), nar('它跟你回了家。头三天不肯进屋，就睡在门槛外头。')] } } },
+  { t: '两条布', 
+    hook: [nar('口子上插着两把刀。一把刀柄上系着红布，一把系着青布。'), nar('刀底下压着一行字：谁先摸到底，谁赢。输的，把名字留下。')],
+    turn: { t: '青布', cast: '断了腿的刀客', age: 29, play: [['act', 'n2', 'sit'], ['move', 'me', 'n2', 'walk'], nar('系青布的那个坐在地上，一条腿拿刀鞘和布条捆着，捆得很在行。'), say('n2', '系红布的往里去了。我去不了了。'), ['act', 'n2', 'hold'], say('n2', '你替我走到底，把这条布系在最里头。不用你赢，我只是不想把名字留在这里。')],
+      ch: [{ k: 'tie', t: '接过青布', add: 0, play: [['act', 'me', 'hold'], nar('布是旧的，洗过很多回。他松手的时候，手指在布上多留了一下。')] },
+        { k: 'no', t: '不掺和别人的赌', add: .2, play: [['act', 'me', 'refuse'], ['act', 'n2', 'laugh'], say('n2', '也对。换了我，我也不接。', '笑')] },
+        { k: 'help', t: '先把他弄出去', om: '这一趟到此为止', out: 1, add: .4, fx: { rep: 2 }, play: [['act', 'me', 'carry'], nar('他比看上去沉。一路上他都在回头看往里去的那条道。')] }] },
+    after: { tie: '青布缠在你手腕上。你走得比平日快，自己也不知道为什么。', no: '身后传来磨刀的声音，很慢，一下一下。' },
+    end: { tie: ['最里头的石笋上已经系着一条红布。红布底下没有人，只有一只鞋。你把青布系在了它旁边。'], no: ['最里头的石笋上系着一条红布。红布底下没有人，只有一只鞋。'] },
+    out: { tie: { fx: { rep: 3, trump: { k: '情', n: '青布刀客的一句话' } }, play: [nar('他问你系上了没有。你说系上了，红布也在，人不在。'), nar('他很久没有说话。后来他说：那就是谁也没有赢。这样好。')] },
+      no: { fx: {}, play: [nar('他还坐在那里磨刀。你过去的时候，他没有抬头。'), nar('口子上那两把刀，系青布的那一把，叫人拔走了。')] },
+      help: { fx: { trump: { k: '情', n: '青布刀客的一句话' } }, play: [nar('出了口子，他自己把青布从刀上解下来，烧了。'), nar('他说：名字我留下了，在你这里。往后用得着，来找。')] } } },
+  { t: '够不着的草', th: '山',
+    hook: [nar('山口有个妇人，见人就问：见没见着一种叶背发白的草。'), nar('没有人见过。她问完一个，就往里多走一段。')],
+    turn: { t: '崖边', cast: '采药的妇人', age: 33, pos: 'X5', play: [['act', 'n2', 'kneel'], ['move', 'me', 'n2', 'run'], nar('她先到了。她半个身子探在崖外头，一只手抠着石缝，另一只手离那株草还差一拃。'), say('n2', '别拉我。拉我，草就掉了。', '惊'), nar('石缝里的土，正一点一点地往下漏。')],
+      ch: [{ k: 'pull', t: '拉她上来', add: 0, play: [['act', 'me', 'hold'], ['shake'], ['act', 'n2', 'weep'], nar('她上来了。草叫她蹬下去的碎石带着，一起掉了下去。很久没有听见声音。')] },
+        { k: 'reach', t: '换你去够', om: '要挨一下', add: 0, fx: { hurt: { me: 3 } }, play: [['act', 'me', 'kneel'], ['shake'], ['fx', 'blood', 'me'], ['act', 'me', 'hold'], nar('你的胳膊比她长一拃。够到的时候，肋下在石棱上磕了一记狠的。草根带着土，是全的。')] },
+        { k: 'watch', t: '守在旁边，等她自己够', add: .2, play: [['act', 'me', 'guard'], nar('你抓着她的脚踝。她又往外探了半寸。')] }] },
+    after: { pull: '她跟在你后头，隔着很远，一句话也没有。', reach: '草在她怀里。她走路的时候，一只手一直护着胸口。', watch: '她够到了。手收回来的时候，少了一片指甲。' },
+    end: { pull: ['最里头的石缝里，也有那种叶背发白的草。只有一株，还小，要等明年。'], reach: ['肋下那一记，这会儿才真的疼起来。'], watch: ['她那片指甲，大概还留在崖边的石缝里。'] },
+    out: { pull: { fx: { rep: 1, mood: -2 }, play: [nar('山口上她站住了。她说：孩子等不到明年。'), nar('她又说：可孩子也不能没有娘。……多谢。这两个字，她说得很慢。')] },
+      reach: { fx: { rep: 3, mood: 4, trump: { k: '情', n: '采药妇人的一个方子' } }, play: [nar('她给不出钱。她在你手心里写了一个方子，写一味，念一味。'), nar('她说：这是我娘家传下来的。往后有治不了的伤，照这个抓。')] },
+      watch: { fx: { rep: 1 }, play: [nar('山口上她拿布缠着那根手指，朝你点了点头。'), nar('她没有谢你。她也没有怪你。')] } } },
   { t: '先走一步的人',
     hook: [nar('口子外有一堆没熄透的灰。灰边压着一张字条：哥，我先进去了。三天不出来，你别来找。'), nar('字条被露水打湿过，干了，又湿了。不止三天了。')],
     turn: { t: '字条', cast: '困在里头的后生', age: 19, play: [['act', 'n2', 'collapse'], ['move', 'me', 'n2', 'sneak'], nar('他靠壁坐着，一条腿压在石头底下，手边的火把早烧完了。'), ['act', 'me', 'kneel'], say('n2', '你不是我哥。……他没来，是不是？', '悲'), nar('他怀里那只袋子是满的。他没有松手，也没有藏。')],
@@ -137,7 +181,7 @@ export function room(g, r, power, mainFn) { const R = g.run; if (!R) return null
   const hurtN = Math.max(3, 5 + d * 3 - (R.prep === 'kit' ? 4 : 0)), SKY = ['昼', '昼', '黄昏', '夜', '夜', '夜'][Math.min(5, (R.sk == null ? (R.sk = r() * 2 | 0) : R.sk) + R.at)], wu0 = !(g.chars.me.root && g.chars.me.root.length) && !g.chars.me.realm, empty = lootLine(R.loot) === '两手空空', out = { t: empty ? '空着手退出去' : `带着东西退出去（${lootLine(R.loot, wu0)}）`, fx: { run: { out: 1 } }, play: [nar(R.at ? '你记得来路。往回走的时候，每一步都比来时轻。' : '你在口子上站了一会儿，没有进去。')] };
   const WPS = ['X1', 'X2', 'X3', 'X5', 'X4'], wp = WPS[R.at % 5], wpB = WPS[(R.at + 2) % 5], IN_AT = ['墓', '矿', '府'].includes(R.k) ? 'cave' : T.at, INN = (R.n + '深处').slice(0, 8), BEAST = { 山: '虎', 墓: '白狐', 矿: '狼', 府: '鹤', 境: '白狐' };
   const comp = (() => { if (R.prep === 'hire') return { id: 'n3', job: '带路的', f: 0, age: 46, pos: 'F' }; if (R.prep === 'mate') { const c = R.mateOwn && Object.values(g.chars).find((q) => q.name === R.mateOwn && q.st === 'here'); if (c) return { id: c.id, pos: 'F' }; const fr = g.cast && g.cast.friend; return fr ? { id: 'n3', job: fr.job || '同伴', name: fr.n, f: fr.f ? 1 : 0, age: 30, cm: 'friend', pos: 'F' } : null; } if (R.main && g.main && g.main.st === 3 && g.main.rivalPick === 'ally' && g.cast) { const rv = g.cast.rival; return { id: 'n3', job: rv.job || '同路人', name: rv.n, f: rv.f ? 1 : 0, age: 30, cm: 'rival', pos: 'F' }; } return null; })(), cid = comp && comp.id;
-  if (!R.main && !R.tale) { const seen = g.taleSeen || [], ok = TALES.map((t, i) => i).filter((i) => !TALES[i].th || TALES[i].th.includes(R.k)), ord = ok.map((i) => [hash(R.seed, i, 11) + (seen.includes(i) ? 1 : 0), i]).sort((a, b) => a[0] - b[0]); R.tale = { i: ord[0][1], f: '' }; g.taleSeen = [...seen, R.tale.i].slice(-3); }
+  if (!R.main && !R.tale) { const seen = g.taleSeen || [], ok = TALES.map((t, i) => i).filter((i) => !TALES[i].th || TALES[i].th.includes(R.k)), ord = ok.map((i) => [hash(R.seed, i, 11) + (seen.includes(TALES[i].t) ? 2 + seen.lastIndexOf(TALES[i].t) : 0), i]).sort((a, b) => a[0] - b[0]); R.tale = { i: ord[0][1], f: '' }; g.taleSeen = [...seen.filter((x) => typeof x === 'string'), TALES[R.tale.i].t].slice(-12); }
   const TL = R.tale ? TALES[R.tale.i] : null, tf = R.tale ? R.tale.f : '', epi = TL && tf ? TL.out[tf] : null, leave = (c) => epi && c && c.fx && c.fx.run && (c.fx.run.out || c.fx.run.fail) && !c.fx.end ? { ...c, fx: mergeFx(c.fx, epi.fx), play: [...(c.play || []), ...epi.play] } : c, tn = (id, job, age, pos = 'IN') => [{ id, job, f: 0, age, pos }];
   if (TL && R.at === 1 && !last && !tf) { const U = TL.turn; return S(U.t, IN_AT, SKY, [...(U.cast ? tn('n2', U.cast, U.age, U.pos || 'L') : []), ...(comp ? [comp] : [])], [['warp', 'me', 'X0'], ...(cid ? [['warp', cid, 'X0'], ['move', cid, 'B', 'sneak']] : []), nar(`${R.n}，第二层。`), ...U.play], U.ch.map((c) => { const e2 = c.out ? TL.out[c.k] : null; return { t: c.t, om: c.om, fx: mergeFx({ run: { ...(c.out ? { out: 1 } : { go: 1 }), ...(c.add ? { add: gain(c.add) } : {}), ...(c.drop ? { drop: 1 } : {}), tale: c.k }, ...(c.fx || {}) }, e2 ? e2.fx : {}), play: [...c.play, ...(e2 ? e2.play : [])] }; }), `${R.n}第二层：${TL.t}`, INN); }
   if (last && R.main && mainFn) { const sc = mainFn(g, r, { at: T.at, gain, R }); if (sc) return sc; }
