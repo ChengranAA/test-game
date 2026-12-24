@@ -4,7 +4,7 @@
 //   node serve.mjs --lan --ai 手机也可用 AI（同网段的人都能花你的额度，用完请关掉）
 // 密钥从 .env 读取，只留在本进程：不发给浏览器、不写日志。
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { readFileSync, writeFileSync } from 'node:fs'; import { networkInterfaces } from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const root = path.dirname(fileURLToPath(import.meta.url)), lan = process.argv.includes('--lan'), lanAI = process.argv.includes('--ai'), port = lan ? 5189 : 5188, CAP = Number(process.env.AI_DAILY_CAP || 150), MAXTOK = 1800;
+const root = path.dirname(fileURLToPath(import.meta.url)), lan = process.argv.includes('--lan'), lanAI = process.argv.includes('--ai'), port = lan ? 5189 : 5188, CAP = Number(process.env.AI_DAILY_CAP || 150), MAXTOK = 2600;
 let KEY = ''; try { const t = readFileSync(path.join(root, '.env'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')); const l = t.find((x) => /^DEEPSEEK\w*\s*=/i.test(x)) || t.find((x) => /sk-/.test(x)) || t[0] || ''; KEY = l.replace(/^[A-Za-z_]\w*\s*=\s*/, '').replace(/^["']|["']$/g, ''); } catch {}
 const UF = path.join(root, '.usage.json'), today = () => new Date().toISOString().slice(0, 10); let use = { d: today(), n: 0, in: 0, hit: 0, out: 0 }; try { const u = JSON.parse(readFileSync(UF, 'utf8')); if (u.d === today()) use = u; } catch {} const save = () => { try { writeFileSync(UF, JSON.stringify(use)); } catch {} };
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
