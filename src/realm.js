@@ -34,7 +34,7 @@ export function caravan(g, to, cid, inv) { const R = R0(to), c = g.chars[cid]; i
 // —— 货栈 ——
 export const goods = (g) => ['food', 'wood', 'ore', 'stone'].map((k) => { const m = S.hasB(g, 'guild') ? .12 : .28, p = S.PRICE[k] * S.ruleMul(g, 'trade'); return { k, n: RES[k] + (k === 'stone' && g.climb ? '（每季限十）' : ''), have: Math.floor(g[k]), buy: Math.round(p * (1 + m) * 10 * (k === 'stone' && g.climb ? 3 : 1)), sell: Math.round(p * (1 - m) * 10) }; });
 export const herbs = (g) => g.bag.map((n, i) => ({ i, n: HERBS[i].n, num: n, price: HERBS[i].price, d: HERBS[i].d })).filter((h) => h.num > 0);
-export function sellHerb(g, i, k = 1) { if (!(g.bag[i] >= k)) return 0; g.bag[i] -= k; const v = Math.round(HERBS[i].price * k * .8); g.coin += v; g.stats.sold += k; return v; }
+export function sellHerb(g, i, k = 1) { if (g.way && !['村', '岸'].includes(g.way.kind)) return 0; if (!(g.bag[i] >= k)) return 0; g.bag[i] -= k; const v = Math.round(HERBS[i].price * k * .8); g.coin += v; g.stats.sold += k; return v; }
 export const pills = (g) => Object.entries(g.pills).filter(([, n]) => n > 0).map(([id, n]) => ({ id, n: Q[id[1]] + PILLS[id[0]].n, num: n, d: PILLS[id[0]].d, price: Math.round(PILLS[id[0]].price * QK[id[1]]) }));
 export function sellPill(g, id, k = 1) { if (!(g.pills[id] >= k)) return 0; g.pills[id] -= k; const v = Math.round(PILLS[id[0]].price * QK[id[1]] * k); g.coin += v; return v; }
 // 亲手炼一炉（有丹房才行）：成色看自己的医药

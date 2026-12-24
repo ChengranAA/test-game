@@ -68,7 +68,7 @@ export function assign(g, lot, id) { if (lot !== null && (!g.bld[lot] || !g.char
 export const jobOf = (g, id) => Object.entries(g.bld).find(([, b]) => b.boss === id)?.[0];
 // —— 市价：买贵卖贱，商会改善 ——
 export const PRICE = { food: 1.5, wood: 2.4, ore: 5, stone: 32 };
-export const trade = (g, k, n) => { const m = hasB(g, 'guild') ? .12 : .28, p = PRICE[k] * ruleMul(g, 'trade') * (n > 0 ? 1 + m : 1 - m) * (k === 'stone' && n > 0 && g.climb ? 3 : 1), c = Math.round(p * n); if (k === 'stone' && n > 0 && g.climb) { const q = Math.floor(g.day / 8); if (g.stQ !== q) { g.stQ = q; g.stN = 0; } if ((g.stN || 0) + n > 10) return false; g.stN = (g.stN || 0) + n; } if (n > 0 ? g.coin < c : g[k] < -n) return false; g.coin -= c; g[k] += n; return true; };
+export const trade = (g, k, n) => { if (g.way && !['村', '岸'].includes(g.way.kind)) return false; const m = hasB(g, 'guild') ? .12 : .28, p = PRICE[k] * ruleMul(g, 'trade') * (n > 0 ? 1 + m : 1 - m) * (k === 'stone' && n > 0 && g.climb ? 3 : 1), c = Math.round(p * n); if (k === 'stone' && n > 0 && g.climb) { const q = Math.floor(g.day / 8); if (g.stQ !== q) { g.stQ = q; g.stN = 0; } if ((g.stN || 0) + n > 10) return false; g.stN = (g.stN || 0) + n; } if (n > 0 ? g.coin < c : g[k] < -n) return false; g.coin -= c; g[k] += n; return true; };
 // —— 修行 ——
 // 凡骨不能修行：没有修为，没有境界，只能练凡人武艺。武艺越高越难长，到顶也还是凡人
 export const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0));
@@ -135,7 +135,7 @@ const ents = (o) => o && typeof o === 'object' && !Array.isArray(o) ? Object.ent
 // —— 一日流转 ——
 // 在路上：不招来犯，隔几天换一处地方；隔上一年半载，碰到一处肯留人的地方
 const WAYK = ['野', '野', '林', '岸', '村', '村', '竹', '崖', '石', '庙', '墟'];
-function wayDay(g, M) { const w = g.way; if (!w) return; g.raid = null; g.raidCd = g.day + 99; if (g.day >= w.until) { const first = !w.n, k = season(g) === 3 && Math.random() < .3 ? '雪' : WAYK[Math.random() * WAYK.length | 0], p = placeFor(g, k); Object.assign(w, { seed: p.seed, kind: p.kind, n: p.n, until: g.day + 5 + (Math.random() * 9 | 0), moved: 1 }); if (!first) M(`走到了${p.n}`); }
+function wayDay(g, M) { const w = g.way; if (!w) return; g.raid = null; g.raidCd = g.day + 99; if (g.day >= w.until) { const first = !w.n, k = season(g) === 3 && Math.random() < .3 ? '雪' : WAYK[Math.random() * WAYK.length | 0], p = placeFor(g, k); Object.assign(w, { seed: p.seed, kind: p.kind, n: p.n, until: g.day + 5 + (Math.random() * 9 | 0), moved: 1 }); if (!first) M(['村', '岸'].includes(p.kind) ? `走到了${p.n}，这里有集，可以买卖` : `走到了${p.n}`); }
   const A = (g.arcs = g.arcs || []); if (g.day >= (w.stayAt || (w.stayAt = g.day + 200 + ri(0, 200))) && !A.some((x) => x.k === 'stay') && A.length < 8) { w.stayN = (w.stayN || 0) + 1; w.stayAt = g.day + (260 + ri(0, 200)) * w.stayN; A.push({ k: 'stay', a: null, b: null, st: 0, due: g.day + 1, v: null }); } }
 export function daily(g) {
   const out = [], M = (t, tone) => out.push(say(g, t, tone)), H = here(g), P = pop(g), s = season(g), inc = { coin: 0 }; g.rules = g.rules.filter((r) => r.until > g.day); if (g.climb) g.climb.capx = REALMS[g.chars.me.realm].xp; CL.tick(g, M); wayDay(g, M);

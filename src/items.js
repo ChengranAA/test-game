@@ -80,8 +80,10 @@ export function priceOf(g, n, buy = true) { const it = BY[n]; if (!it) return 0;
 const SHOP = { 杂货: '食具酒', 茶肆: '茶食酒', 书坊: '书文艺', 绸缎: '布饰', 瓷器: '瓷茶', 香药: '香药', 兵器: '兵甲', 牙行: '骑凭钱', 万宝: '符材简药香' };
 export const SHOPS = Object.keys(SHOP);
 export function market(g, kind = '杂货', n = 8) { const base = baseOf(g), cats = SHOP[kind] || SHOP.杂货, top = Math.min(4, (g.tier || 0) + (kind === '万宝' ? 2 : 1)), pool = ITEMS.filter((i) => cats.includes(i.cat) && avail(i, base) && i.tier <= top && i.price > 0 && (!i.x || i.x <= (g.tier || 0) + 1)); return pool.map((i, j) => [hash(g.day / 2 | 0, j, kind.charCodeAt(0)) - i.tier * .08, i]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, i]) => ({ ...i, ask: priceOf(g, i.n, true) })); }
-export function buyItem(g, n, k = 1) { const p = priceOf(g, n, true) * k; if (!avail(BY[n], baseOf(g)) || g.coin < p) return false; g.coin -= p; gain(g, n, k); return true; }
-export function sellItem(g, n, k = 1) { if (count(g, n) < k) return false; g.coin += priceOf(g, n, false) * k; gain(g, n, -k); return true; }
+// 人在路上，只有到了村口、渡口这样有摊子的地方才能买卖
+export const mart = (g) => !g.way || ['村', '岸'].includes(g.way.kind);
+export function buyItem(g, n, k = 1) { if (!mart(g)) return false; const p = priceOf(g, n, true) * k; if (!avail(BY[n], baseOf(g)) || g.coin < p) return false; g.coin -= p; gain(g, n, k); return true; }
+export function sellItem(g, n, k = 1) { if (!mart(g) || count(g, n) < k) return false; g.coin += priceOf(g, n, false) * k; gain(g, n, -k); return true; }
 // —— 使用：返回一句话；用不了返回 '' ——
 export function useItem(g, n, c = g.chars.me) {
   const it = BY[n], u = it && it.use; if (!u || !count(g, n) || !c) return ''; const out = [];
