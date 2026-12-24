@@ -75,7 +75,7 @@ const PERSON = [...MORE_P, ...MORE2_P, 'fear', 'want', 'secret', 'tie', 'like', 
 const CAP = { climb: 120, late: 30, role: 2, news: 3, trait: 4, tie: 3, soul: 3, fear: 4, want: 4, secret: 2, like: 3, time: 2, festival: 4, mediate: 2, confide: 3 }, ONLY = { night: [1] }, PER = new Set(['fear', 'want', 'secret', 'like', 'trait', 'tie', 'soul', 'confide', 'mourn', 'ledger', 'find']);
 // 两场戏之间隔几天：开头紧，往后松。闲日一句话带过，所以隔得远并不拖
 // 戏的间隔：头十场密，往后按余下的寿数摊开，四五十场戏铺满一辈子，不在头几年演完
-export const gap = (g, r = Math.random) => { const me = g.chars.me, n = g.stats.ev - (g.ev0 || 0); if (g.stats.ev < 10) return 2 + (r() * 3 | 0); const remain = Math.max(32, (lifeOf(me) - me.age) * 32), left = Math.max(6, 64 - n); return Math.round(Math.max(5, Math.min(g.climb && canCult(me) && me.realm < 5 ? (24 + me.realm * 6) * (.7 + r() * .7) : 44 * (1 + me.realm * .4), Math.max(n < 10 ? 6 : 26, remain / left) * (.55 + r() * .9)))); };
+export const gap = (g, r = Math.random) => { const me = g.chars.me, n = g.stats.ev - (g.ev0 || 0); if (g.stats.ev < 10) return 2 + (r() * 3 | 0); const remain = Math.max(32, (lifeOf(me) - me.age) * 32), left = Math.max(6, 84 - n); return Math.round(Math.max(5, Math.min(g.climb && canCult(me) && me.realm < 5 ? (24 + me.realm * 6) * (.7 + r() * .7) : 32 * (1 + me.realm * .4), Math.max(n < 10 ? 6 : 26, remain / left) * (.55 + r() * .9)))); };
 const QUIET = [
   (c, n) => [`${n}在补一只漏了的木桶，补了一个下午。`, '桶补好了，盛上水，还是慢慢地渗。', ['搭把手', '说“买只新的吧”', '由着去']],
   (c, n) => [`灶上的饭糊了一锅。${n}站在灶前，没有说话。`, '一屋子焦味，开了窗也散不掉。', ['笑着把糊的吃了', '重做一锅', '问是不是有心事']],
