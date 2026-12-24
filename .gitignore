@@ -1,0 +1,10 @@
+.env
+.env.*
+*.local
+.DS_Store
+.usage.json
+# 试玩存档与截图只留在本机
+test/.plays/
+shots/
+# 原始素材与提示词只留在本机
+art/
