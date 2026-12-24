@@ -103,7 +103,7 @@ function homeGen(home, seed) { const T = THEME[home] || THEME.fan; let k = 0; co
     if (gk === 'weeds') return noise(x * 1.6 + a0, y * 1.6, 4) > w0 + .1 ? dirt(X, Y, mixc(D, 0x5c5444, .5)) : grass(x, y, X, Y, GG);
     return tint[1] ? grass(x, y, X, Y, GG) : null; };
   return { cut, add, g }; }
-export const HOME_N = { san: '山脚的荒园', wai: '山下的药圃', shao: '山下的别院', jiao: '山下的别府', lao: '山下的别府', zu: '族里的偏庄', mo: '荒村的旧屋' };
+export const HOME_N = { lu: '落脚的小屋', san: '山脚的荒园', wai: '山下的药圃', shao: '山下的别院', jiao: '山下的别府', lao: '山下的别府', zu: '族里的偏庄', mo: '荒村的旧屋' };
 let T2C = null;
 // 新街市：结果按（出身, 种子）记着，换季重画地面时不必再生成一遍
 function town2(home, seed) { if (!seed) return null; const key = home + ':' + seed; if (T2C && T2C.key === key) { T2C.lots.forEach((l, i) => Object.assign(LOTS[i], l)); SPINE.length = 0; SPINE.push(...T2C.spine.map((p) => [...p])); return T2C.T; } const T = genTown(home, seed, LOTS, SPINE, setLot); if (!T) return null; T2C = { key, T, lots: LOTS.map((l) => ({ ...l })), spine: SPINE.map((p) => [...p]) }; return T; }

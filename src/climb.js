@@ -28,6 +28,9 @@ export const ORIGINS = {
   lao: { n: '宗门长老', w: 6, title: '长老', job: '长老', root: [3, 4], realm: 3, xp: 900, coin: 2000, stone: 400, rep: 60, sect: 1, age: [140, 200], stipend: [40, .6],
     kit: { tier: 1, food: 800, wood: 300, ore: 120, people: [{ job: '亲传弟子', age: [26, 40], realm: 2, pupil: 1, love: 55, loyal: 85 }, { job: '记名弟子', age: [15, 19], realm: 1, pupil: 1, love: 35, loyal: 70 }, { job: '执事', age: [45, 70], realm: 1, love: 20, loyal: 60 }, { job: '丹房管事', age: [35, 60], love: 20, loyal: 65 }, { job: '庄头', age: [30, 55], love: 15, loyal: 60 }], bld: ['house', 'field', 'shop', 'cell', 'dan', 'array', 'gate'] },
     why: (g) => `你是${fac(g, 'qh')}的长老，结丹已经一百多年。宗主之位空着，三位长老谁也不肯先开口。山下这处别府是你的，弟子、丹房、月例，都有人替你管着。`, th: '宗主之位空着，三位长老谁也不服谁' },
+  // 不落脚的一种：没有园子，没有产业，走到哪算哪。可能是凡骨，也可能有一点杂灵根
+  lu: { n: '行脚', w: 13, title: '行脚', job: '行脚', way: 1, root: [0, 2], realm: 0, coin: 36, stone: 0,
+    why: (g) => `你没有家业，也没有要回去的地方。一只包袱，一双走得动的脚，天黑前走到哪里，就在哪里歇。`, th: '没有一处地方是你的' },
   mo: { n: '魔门弃徒', w: 12, title: '弃徒', root: [3, 4], realm: 1, xp: 60, coin: 40, stone: 8, hunted: 1,
     why: (g) => `你从${fac(g, 'cy')}逃出来的时候，身上只带着一门不敢在人前用的功法。这片园子的旧主不问来历，只要现钱。`, th: '身上的功法见不得光' },
 };
@@ -36,8 +39,8 @@ export function begin(g, r = Math.random, force) {
   const me = g.chars.me, K = Object.keys(ORIGINS), B = g.book || {}, lo = B.lastOrg, wt = (x) => x === lo ? (x === 'fan' ? ORIGINS[x].w * .4 : 0) : ORIGINS[x].w, tot = K.reduce((s, k) => s + wt(k), 0); let q = r() * tot, k = K[0]; for (const x of K) if ((q -= wt(x)) < 0) { k = x; break; } if (force && ORIGINS[force]) k = force; if (g.book) g.book.lastOrg = k; if (g.book && me.p) { if (me.p.want && me.p.want === g.book.lastWant) { const W = ['财', '名', '安', '仇', '寻', '恩', '游', '家', '艺', '赎'].filter((w) => w !== me.p.want); me.p.want = W[r() * W.length | 0]; } g.book.lastWant = me.p.want; }
   const O = ORIGINS[k]; g.org = k; g.keys = {}; g.climb = { seen: {}, open: 64 + (r() * 96 | 0), rift: 500 + (r() * 400 | 0), merit: 0 }; if (!me.p) return k;
   if (k === 'fan') { me.p.root = 0; me.p.wx = ''; me.realm = 0; return k; }
-  const n = O.root[0] + (r() * (O.root[1] - O.root[0] + 1) | 0); me.p.root = n; me.p.wx = [...WXS].sort(() => r() - .5).slice(0, 6 - n).join(''); me.realm = O.realm; me.xp = O.xp || 0;
-  g.coin = O.coin; g.stone = O.stone; g.rep = O.rep || 0; g.title = O.title; if (k === 'mo') me.job = '魔修'; else if (k === 'san') me.job = '散修'; else me.job = O.job || '外门弟子'; if (O.age) me.age = O.age[0] + (r() * (O.age[1] - O.age[0] + 1) | 0); else if (me.age > 26 || me.age < 16) me.age = 16 + (r() * 9 | 0); if (O.sect) { g.sect = 'qh'; const f = g.facs.find((x) => x.id === 'qh'); if (f) f.att = k === 'shao' ? 15 : k === 'jiao' || k === 'lao' ? 45 : 30; } if (PO[k]) { g.climb.orgI = 0; g.climb.orgAt = g.day + 10 + (r() * 10 | 0); } if (O.hunted) { const f = g.facs.find((x) => x.id === 'cy'); if (f) f.att = -40; } if (k === 'shao') g.keys['筑基丹'] = 1;
+  const n = O.root[0] + (r() * (O.root[1] - O.root[0] + 1) | 0); me.p.root = n; me.p.wx = n ? [...WXS].sort(() => r() - .5).slice(0, 6 - n).join('') : ''; me.realm = O.realm; if (O.way) g.way = { seed: 1 + (r() * 1e6 | 0), kind: '野', n: '', until: 0 }; me.xp = O.xp || 0;
+  g.coin = O.coin; g.stone = O.stone; g.rep = O.rep || 0; g.title = O.title; if (k === 'mo') me.job = '魔修'; else if (k === 'san') me.job = '散修'; else me.job = O.job || '外门弟子'; if (O.way && !n) me.job = '行脚的'; if (O.age) me.age = O.age[0] + (r() * (O.age[1] - O.age[0] + 1) | 0); else if (me.age > 26 || me.age < 16) me.age = 16 + (r() * 9 | 0); if (O.sect) { g.sect = 'qh'; const f = g.facs.find((x) => x.id === 'qh'); if (f) f.att = k === 'shao' ? 15 : k === 'jiao' || k === 'lao' ? 45 : 30; } if (PO[k]) { g.climb.orgI = 0; g.climb.orgAt = g.day + 10 + (r() * 10 | 0); } if (O.hunted) { const f = g.facs.find((x) => x.id === 'cy'); if (f) f.att = -40; } if (k === 'shao') g.keys['筑基丹'] = 1;
   return k;
 }
 
@@ -170,6 +173,16 @@ const PO = {
       [{ t: '伸手', fx: r() < .5 ? { mood: 2 } : { hurt: { me: 8 }, fac: { qh: -15 }, th: ['正道的人知道这一带藏着一个魔修'] }, om: '照出来就走不了', play: [nar('镜面晃了一下。他皱了皱眉，又照了一遍。')] }, { t: '转身进巷子', fx: { rep: -2, mood: -3 }, play: [nar('你绕了半座镇子才回到园里。三天没敢生火。')] }, { t: '散了那门功法', fx: { xp: -Math.min(60, g.chars.me.xp | 0), mood: -6, axis: { zheng: 3 }, th: ['散掉了魔门的功法'] }, play: [nar('你在巷子里站了一盏茶的工夫。出来伸手的时候，镜子里什么颜色也没有。丹田里也是。')] }], '街上有人拿镜子查魔修'),
     (g, r) => S('旧门', 'yard', '夜', [G('n1', '魔门来的旧同门', { age: 29, f: 1 })], [nar(`夜里来的是你在${fac(g, 'cy')}的同门。她没有动手，自己拉了张凳子坐下。`), say('n1', '师父说，你带走的东西，可以不还。只要你替门里在这边做一件事。'), nar('她把一只瓶子放在桌上。瓶子里的东西，是倒进井里的。')],
       [{ t: '接下瓶子', fx: { stone: 60, fac: { cy: 20 }, axis: { zheng: -4 }, th: ['那只要倒进井里的瓶子'] }, play: [say('n1', '我就说你是聪明人。', '笑')] }, { t: '不接，让她带话回去', fx: r() < .5 ? { fac: { cy: -15 } } : { hurt: { me: 9 }, fac: { cy: -15 } }, om: '她未必一个人来', play: [say('n1', '话我带到。下回来的就不是我了。', '冷')] }, { t: '问她自己想不想走', fx: r() < .4 ? { join: ['n1'], love: { n1: 10 }, fac: { cy: -20 } } : { mood: -2 }, play: [nar('她很久没有说话。瓶子在桌上，谁也没有碰。')] }], '魔门的旧同门找来了'),
+  ],
+  lu: [
+    (g, r) => S('搭伴', 'road', '昼', [G('n1', '赶驴的货郎', { age: 44 })], [nar('同一条路上走了三天，前头那个赶驴的货郎终于回头等你。'), say('n1', '我看你也不像有地方要赶。前头有段山路不太平，两个人走，胆子大些。'), nar('他的驴背上驮着针线、盐、几匹粗布，还有一只不肯让人碰的小木箱。')],
+      [{ t: '同他搭伴走这一段', fx: { skip: 6, coin: 14, mood: 3, lore: '山那边的集，逢七才开' }, play: [nar('你替他牵了六天驴。分手的时候，他数了十四文给你，说是牵驴的钱，多一文也没有。')] }, { t: '问那只木箱里是什么', fx: { mood: 1, th: ['货郎那只不让人碰的小木箱'] }, play: [say('n1', '我女儿的鞋。她七岁那年做的，她今年该十九了。', '平'), nar('他说完去紧驴肚带，紧了很久。')] }, { t: '各走各的', fx: { xp: 2 }, play: [nar('你让他先走。到了那段山路，路边有一摊踩乱的脚印，没有驴蹄印。你绕了远路。')] }], '路上遇见赶驴的货郎，邀你搭伴'),
+    (g, r) => S('借宿', 'village', '夜雨', [G('n1', '守寡的老妇', { age: 63, f: 1 })], [nar('雨下到天黑还不停。村里只有一户肯开门。'), say('n1', '柴房漏得少些。灶上有半锅粥，凉了，你自己热。'), nar('她不问你从哪里来。夜里你听见她在堂屋跟一个人说话，堂屋里只有她一个人。')],
+      [{ t: '天亮替她把屋顶补了再走', fx: { skip: 2, mood: 4, rep: 1 }, play: [nar('你在屋顶上补了两天。她在底下递瓦，每递一片都要说一句“当心”，像是说给另一个人听的。')] }, { t: '留下几文钱，趁早上路', cost: 6, fx: { coin: -6, mood: 1 }, play: [nar('你把钱压在碗底。走出村口回头看，她站在门里，手里拿着那只碗。')] }, { t: '问她夜里是在同谁说话', fx: { mood: -1, th: ['夜里对着空堂屋说话的老妇'] }, play: [say('n1', '我那口子。他走了十一年，我话还没说完。', '笑')] }], '雨夜借宿，守寡的老妇'),
+    (g, r) => S('渡口', 'river', '黄昏', [G('n1', '摆渡的', { age: 52 }), G('n2', '等船的书生', { age: 24 })], [nar('最后一班渡船，只剩一个位子。岸上等着的是你和一个书生。'), say('n2', '我赶考。误了这一班，就误了今年。', '急'), say('n1', '我只管收钱。谁上，你们自己商量。')],
+      [{ t: '让给他', fx: { skip: 1, rep: 2, mood: 2 }, play: [nar('船离岸的时候，书生朝你作了个很深的揖。你在渡口的草棚里睡了一夜，蚊子很多。')] }, { t: '你先来的，上船', fx: { mood: -2, xp: 2 }, play: [nar('船到江心，你回头看，他还站在岸上，天已经快黑透了。')] }, { t: '加钱，让摆渡的两个都带上', cost: 12, fx: { coin: -12, mood: 3, th: ['渡口同船的赶考书生'] }, play: [say('n1', '沉了我可不赔。', '平'), nar('船吃水很深。书生一路攥着船帮，下船的时候把你的名字问了两遍。')] }], '渡口最后一个位子'),
+    (g, r) => S('认路', 'wild', '昼', [G('n1', '问路的少年', { age: 15 })], [nar('有个背包袱的少年拦住你问路。他问的那个地方，你三年前走过。'), say('n1', '人家说顺着大路走二十天就到。我走了三十天了。'), nar('你看了看他的鞋。那双鞋撑不到二十天了。')],
+      [{ t: '给他画一张图', fx: { rep: 1, mood: 2 }, play: [nar('你拿炭条在他的包袱皮上画，哪里有水，哪里的狗咬人，哪一户肯给过路的一碗饭。画完你才发觉，这些你都还记得。')] }, { t: '告诉他那地方没有他想的那么好', fx: { mood: -1 }, play: [say('n1', '我知道。可我们村更不好。', '平'), nar('他谢过你，往你来的方向走了。')] }, { t: '把自己的旧鞋给他', fx: { mood: 3, hurt: { me: 2 }, th: ['穿走你旧鞋的少年'] }, play: [nar('鞋大了一指。他塞了把草进去，走了几步，回头咧嘴一笑。你光脚走到了下一个镇子。')] }], '路上有少年问路'),
   ],
   san: [
     (g, r) => S('同路', 'inn', '夜', [G('n1', '老散修', { age: 81 })], [nar('客栈里有个老散修，炼气九层，八十一岁。他请你喝了一碗酒。'), say('n1', '我十七岁引气入体。那时候想，五十岁之前怎么也筑基了。', '笑'), nar('他的手很稳，眼睛已经不大看得清碗沿。')],
@@ -331,6 +344,8 @@ const FAN_OPEN = [
 ];
 export const OPENS = {
   fan: { home: '', f(g, r) { const B = g.book || {}, L = FAN_OPEN.map((x, i) => i).filter((i) => i !== B.lastFan), i = pk(L, r), X = FAN_OPEN[i]; if (g.book) g.book.lastFan = i; this.home = X.home; return X.f(g, r); } },
+  lu: { home: '路上', f: (g, r) => S('上路', 'road', '黄昏', [G('n1', '收摊的茶婆', { age: 58, f: 1 })], [nar('路边的茶摊要收了。你是最后一个客人，碗里的茶早凉了。'), say('n1', '往东是县城，往南是渡口，往西那条路我没走过。你去哪边？'), nar('你想了一会儿，发现三边都一样。')],
+    [{ t: '往东，人多的地方', fx: { coin: 6, mem: {} }, play: [say('n1', '城里的饭贵。', '平'), nar('她把你没喝完的茶泼在路上，那一小块土颜色深了一阵。')] }, { t: '往南，先到水边', fx: { mood: 2, mem: {} }, play: [nar('你走的时候她在数碗。数到一半停下来，朝你的方向看了看，又接着数。')] }, { t: '往西，她没走过的那条', fx: { xp: 3, th: ['茶婆没走过的那条西边的路'] }, play: [say('n1', '走到头，回来告诉我一声那边有什么。', '笑'), nar('你答应了。你们都知道你不会再经过这里。')] }], '路边茶摊，三条路') },
   san: { home: '山脚的荒园', f: (g, r) => S('落选', 'road', '黄昏', [G('n1', '同被刷下来的老者', { age: 61 })], [nar(`${fac(g, 'qh')}十年一回的升仙会散了。山道上往下走的，都是没被收的。`), nar('测灵根的石头在你手底下亮过，亮得很杂。执事只说了三个字：下一个。'), ['move', 'n1', 'C', 'slow'], say('n1', '后生，杂灵根？我也是。我被刷了六回。'), say('n1', '山脚有片没人要的荒园，底下压着半条废地脉。灵气稀，可总比没有强。八文钱，我告诉你怎么走。')],
     [{ t: '给他八文，问路', cost: 8, fx: { coin: -8, mem: {} }, play: [say('n1', '顺着溪走，见到一口塌了半边的井就是。'), nar('他把钱数了两遍。你走出很远，他还在山道上站着，等下一个被刷下来的人。')] }, { t: '不给钱，自己找', fx: { mood: -1, xp: 2 }, play: [nar('你在山脚转了三天。找到那口塌了半边的井的时候，干粮已经吃完了。')] }, { t: '问他被刷了六回，怎么还来', fx: { th: ['被刷了六回的老者说，第七回他还来'] }, play: [say('n1', '不来，我就只是个种地的了。', '笑'), nar('他没有要你的钱，拿树枝在地上画了条路。')] }], '升仙会落选，下山') },
   wai: { home: '山下的药圃', f: (g, r) => S('抽签', 'hall', '昼', [G('n1', '外门执事', { age: 50 }), G('n2', '同屋的师兄', { age: 23 })], [nar(`${fac(g, 'qh')}外门，执事堂。三年一轮的差事今天分派，签筒在几十只手里传。`), nar('好签是丹房、藏经阁。最坏的一支，是去山下看药圃：离山门两百里，灵气不到山上的一成。'), ['act', 'me', 'hold'], nar('你抽出来，签上两个字：药圃。'), say('n2', '……上一个去的，三年没破一层。回来就被劝退了。', '悲')],

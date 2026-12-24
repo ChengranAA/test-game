@@ -11,6 +11,10 @@ const lossOf = (g, k = 1) => Math.round(Math.min(g.coin * .3, 1500 + g.tier * 25
 const odds = (x) => x >= 1.3 ? '守得住' : x >= .95 ? '五五之数' : '多半守不住';
 
 export const OPS_ARCS = {
+  // 〔落脚〕在路上的人，隔上一阵会碰到一处肯留人的地方。留不留，都由他
+  stay(g, a, r) { if (!g.way) return null; const me = g.chars.me, price = cl(Math.round(g.coin * .5), 40, 400), who = pk([['村里的老里正', 66, 0], ['开染坊的寡妇', 47, 1], ['守渡口的老兵', 58, 0], ['庙里的火工', 61, 0]], r), old = me.age > 45;
+    return S('落脚', 'village', pk(['黄昏', '昼', '雨'], r), [G('n1', who[0], { age: who[1], f: who[2] })], [nar(pk(['你在这地方多住了几天。没有人赶你，也没有人问你几时走。', '这地方的狗已经不朝你叫了。', '你在这里歇到第五天，有人开始给你留饭。'], r)), say('n1', pk(['村东头那间屋空了两年，屋后带一片地。原主没有后人。你要是肯留下，交一笔契钱，就是你的。', '我看你走得也够久了。这里有间空屋，有块荒地，缺一个肯住下来的人。'], r)), nar(old ? '你算了算，自己走了多少年。算不清。' : '你看了看那间屋。门是歪的，可是有门。')],
+      [{ t: '留下，从此有个地方', cost: price, fx: { coin: -price, way: 'stay', mood: 4, th: ['走了许多年，在一处地方停了下来'] }, play: [nar('你把包袱放在那间屋的地上。它在同一个地方放过了夜，这是许多年里的头一回。')] }, { t: '住过这一季再走', fx: { skip: 8, mood: 3, coin: 20 }, play: [nar('你替人收了一季的庄稼。走的那天没有人送，门口放着一双新纳的鞋，不知道是谁放的。')] }, { t: '谢过，接着走', fx: { mood: 1, xp: 2 }, play: [say('n1', '走吧。屋子我给你留到明年开春。', '平'), nar('你知道明年开春你不会在这附近。对方大概也知道。')] }], '路上有一处地方肯留人：留下就不再漂着'); },
   // 风声：离来犯还有几天，这几天怎么用
   wind(g, a, r) {
     const R = g.raid; if (!R) return null; const F = g.facs.find((f) => f.id === R.who), n = g.windN = (g.windN || 0) + 1, w = adult(g)[0], d = Math.max(1, R.day - g.day), A = (p) => ({ k: 'raid', in: d, v: { p } }), c1 = Math.round(30 + g.tier * 60 + R.pow * .5), c3 = Math.round(50 + R.pow * 1.5);

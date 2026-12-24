@@ -30,9 +30,11 @@ const mdl = (b) => { const s = S.defOf(b).s || {}; return s.crop ? ['farm'] : s.
 export class World {
   constructor(St, g) { Object.assign(this, { S: St, e: St.e, ui: St.ui, g, live: false, paused: false, speed: 1, objs: {}, hold: 0, wt: 0, bounds: [-230, 230, -170, 600] }); this.life = new Life(this); const ff = +new URLSearchParams(location.search).get('ff'); if (ff > 0) this.speed = Math.min(64, ff); }
   // —— 场景 ——
-  build() { const e = this.e, g = this.g; e.load(world(S.season(g), g.org || 'fan', g.homeSeed || (g.homeSeed = 1 + (Math.random() * 1e6 | 0)))); this.objs = {}; this.sync(); this.life.settle(); const c = this.cam || [10.4, 12.2]; e.camTo(c[0], c[1], Math.max(1, e.W / 250)); }
+  build() { const e = this.e, g = this.g; e.snow = 0; if (g.way) return this.buildWay(); this.wayC = null; e.load(world(S.season(g), g.org || 'fan', g.homeSeed || (g.homeSeed = 1 + (Math.random() * 1e6 | 0)))); this.objs = {}; this.sync(); this.life.settle(); const c = this.cam || [10.4, 12.2]; e.camTo(c[0], c[1], Math.max(1, e.W / 250)); }
+  // 人在路上：没有园子和街市，眼前就是此刻歇脚的那一处
+  buildWay() { const e = this.e, g = this.g, w = g.way; w.moved = 0; const set = genSet(w.seed, w.kind, { season: S.season(g) }), c = set.center || [set.size / 2, set.size / 2]; this.wayC = c; e.load(set); e.snow = set.snow || 0; e.actors.clear(); this.objs = {}; this.sync(); this.life.settle(); e.camTo(c[0], c[1], Math.max(1, e.W / 250) * 1.15); this.cam = null; }
   sync() { const e = this.e, g = this.g, sn = S.season(g);
-    for (const l of LOTS) { const b = g.bld[l.i], o = this.objs[l.i], k = b ? b.t + b.lv + (b.fire ? 'f' : '') : ''; if (o && o.k === k) continue; if (o) { e.remove(o.o); delete this.objs[l.i]; } if (b) { const [n, a] = mdl(b); this.objs[l.i] = { k, o: e.add(n, l.x, l.y, n === 'farm' ? [sn] : a ? [a] : []) }; } else if (l.kind === 'town' || l.kind === 'field') this.objs[l.i] = { k, o: e.add('sign', l.cx - .45, l.cy - .2) }; }
+    for (const l of g.way ? [] : LOTS) { const b = g.bld[l.i], o = this.objs[l.i], k = b ? b.t + b.lv + (b.fire ? 'f' : '') : ''; if (o && o.k === k) continue; if (o) { e.remove(o.o); delete this.objs[l.i]; } if (b) { const [n, a] = mdl(b); this.objs[l.i] = { k, o: e.add(n, l.x, l.y, n === 'farm' ? [sn] : a ? [a] : []) }; } else if (l.kind === 'town' || l.kind === 'field') this.objs[l.i] = { k, o: e.add('sign', l.cx - .45, l.cy - .2) }; }
     const fresh = new Set(), want = new Map([['me', g.chars.me], ...S.here(g).slice(0, 22).map((c) => [c.id, c])]); for (const id of [...e.actors.keys()]) if (!want.has(id)) e.actors.delete(id);
     for (const [id, c] of want) { let a = e.actors.get(id); const L = S.look(c); if (!a) { const [x, y] = this.life.home(c); a = e.actor(id, L, x, y); fresh.add(id); } a.look = L; a.weapon = c.w || null; a.name = c.name; } if (fresh.size) this.life.settle(fresh); }
   // —— 时间 ——
@@ -47,13 +49,13 @@ export class World {
     const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 6) { g.raidCd = g.day + 100; this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
     if (g.day >= (g.nextEv || 2) || arcDue(g)) { g.nextEv = g.day + gap(g); this.due = 1; } return { out, stop: stop || !!g.dying || !!this.due || out.some((m) => m.tone === 'bad') }; }
   newDay() { const g = this.g, s0 = S.season(g), { out } = this.dayCore(); for (const m of out.slice(0, 3)) this.ui.toast(m.text, m.tone === 'bad'); for (const m of (g.learnt || []).slice(0, 1)) this.ui.toast(m.t); if (m0(out)) A.play('coin');
-    if (S.season(g) !== s0) this.turn(); else this.sync(); if (g.dying) return this.last(); saveGame(g); saveBook(g.book); this.hud(); }
+    if (S.season(g) !== s0 || (g.way && g.way.moved)) this.turn(); else this.sync(); if (g.dying) return this.last(); saveGame(g); saveBook(g.book); this.hud(); }
   // 歇到有事：没事的日子不必守着看，一句话带过，停在下一桩事跟前
   async rest() { const g = this.g, d0 = g.day, c0 = g.coin, s0 = S.season(g), notes = []; if (this.paused || this.due) return; this.paused = true; this.ui.closeSheet(); await this.ui.black(true, .35); let r;
     do { r = this.dayCore(); for (const m of r.out) if (m.tone) notes.push(m); for (const m of g.learnt || []) notes.push({ text: m.t }); } while (!r.stop && g.day - d0 < 160);
-    g.p = .16; if (S.season(g) !== s0) { this.cam = this.e.toWorld(this.e.W / 2, this.e.H * .44); this.build(); } else { this.sync(); this.life.settle(); } const n = g.day - d0, dc = Math.round(g.coin - c0);
+    g.p = .16; if (g.way) this.build(); else if (S.season(g) !== s0) { this.cam = this.e.toWorld(this.e.W / 2, this.e.H * .44); this.build(); } else { this.sync(); this.life.settle(); } const n = g.day - d0, dc = Math.round(g.coin - c0);
     await this.ui.nar(restLine(g, n, S.season(g)), 1); await this.ui.black(false, .4); if (dc) this.ui.toast(`这几日${dc > 0 ? '进账' : '亏了'} ${Math.abs(dc)} 文`, dc < 0); for (const m of notes.slice(-3)) this.ui.toast(m.text, m.tone === 'bad'); this.paused = false; saveGame(g); saveBook(g.book); this.hud(); if (g.dying) this.last(); }
-  async turn() { this.paused = true; this.cam = this.e.toWorld(this.e.W / 2, this.e.H * .44); await this.ui.black(true, .5); this.build(); await this.ui.black(false, .6); this.paused = false; }
+  async turn() { this.paused = true; this.cam = this.g.way ? null : this.e.toWorld(this.e.W / 2, this.e.H * .44); await this.ui.black(true, .5); this.build(); await this.ui.black(false, .6); this.paused = false; }
   raid() { const g = this.g, r = g.raid, d = S.defense(g), win = d * (.95 + Math.random() * .4) >= r.pow; g.raid = null; if (win) { g.rep += 4; this.ui.toast(`${r.n}来犯，被打退了`); S.chron(g, '御敌', `击退${r.n}`); } else { const lost = Math.round(Math.min(g.coin * .3, 1500 + g.tier * 2500)); g.coin -= lost; g.mood = Math.max(0, g.mood - 12); const v = S.here(g)[0]; if (v) { v.hurt = Math.min(24, v.hurt + 8); P.ripple(g, 'hurt', v.id); } this.ui.toast(`${r.n}洗劫而去，丢了 ${lost} 文`, 1); this.e.shake(8); S.chron(g, '遭劫', `${r.n}洗劫`); } }
 
   // —— 剧情：就在这张大地图上演 ——
@@ -102,7 +104,7 @@ export class World {
   }
   // —— 点按 ——
   tap(px, py) { if (!this.live || this.paused) return; const e = this.e, g = this.g; let best = null, bd = 30; for (const [id, a] of e.actors) { if (a.hide || !g.chars[id]) continue; const [x, y] = e.toScreen(a.x, a.y, 16), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = id; } } if (best) return best === 'me' ? this.self() : this.person(g.chars[best]);
-    const [x, y] = e.toWorld(px, py), l = LOTS.find((l) => Math.abs(x - l.cx) < (l.kind === 'peak' ? 2.3 : 1.8) && Math.abs(y - l.cy) < (l.kind === 'peak' ? 2.3 : 1.8)); if (l) return g.bld[l.i] ? this.bld(l) : this.lot(l); }
+    if (g.way) return; const [x, y] = e.toWorld(px, py), l = LOTS.find((l) => Math.abs(x - l.cx) < (l.kind === 'peak' ? 2.3 : 1.8) && Math.abs(y - l.cy) < (l.kind === 'peak' ? 2.3 : 1.8)); if (l) return g.bld[l.i] ? this.bld(l) : this.lot(l); }
   row(ic, t, d, r, fn, dis) { const i = typeof ic === 'string' ? h('i', 'dot') : ic; if (typeof ic === 'string') i.style.background = ic; const b = h('button', 'row', null, [i, h('div', '', null, [h('b', '', t), h('small', '', d)]), h('em', '', r || '')]); b.disabled = !!dis; b.onclick = () => { A.play('tap'); fn && fn(); }; return b; }
   tabs(list, cur, fn) { return h('div', 'tabs', null, list.map((t) => { const b = h('button', t === cur ? 'on' : '', t); b.onclick = () => fn(t); return b; })); }
   note(t) { return h('p', 'note', t); }

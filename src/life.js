@@ -21,7 +21,10 @@ export class Life {
   get g() { return this.W.g; }
   nm(c) { return c.id === 'me' ? '你' : knows(c, 'name') ? c.name : c.job; }
   lot(c) { const j = S.jobOf(this.g, c.id); return j != null && this.g.bld[j] ? LOTS[j] : null; }
-  home(c) { const l = this.lot(c); return l ? [l.fx - .35, l.fy - .35] : DOOR; }
+  home(c) { if (this.W.wayC) return jit(this.W.wayC, 2.4); const l = this.lot(c); return l ? [l.fx - .35, l.fy - .35] : DOOR; }
+  // 路上：围着歇脚处各做各的
+  wayPick(a, c) { const C = this.W.wayC, p = this.g.p, me = c.id === 'me', night = p > NIGHT + .02 || p < .07, kid = c.age < 13; if (night) return me ? { at: jit(C, 1), clip: c.realm > 0 ? 'meditate' : 'sit', t: 9, d: '守着火' } : { at: jit(C, 4.2), clip: 'lie', t: 9, d: '和衣睡下了', em: 'z' };
+    return pk([() => ({ at: jit(C, 5), clip: 'idle', t: 4, d: '四处看看' }), () => ({ at: jit(C, 2), clip: 'sit', t: 7, d: '坐着歇脚' }), () => ({ at: jit(C, 4.5), clip: 'plant', t: 5, d: '在草里找能吃的' }), () => ({ at: jit(C, 3), clip: kid ? 'laugh' : c.realm > 0 ? 'meditate' : 'think', t: 7, d: kid ? '追着蚂蚱跑' : c.realm > 0 ? '打坐' : '望着来路出神' }), () => ({ at: jit(C, 2.5), clip: c.sk && c.sk.fight > 25 ? 'slash' : 'drink', t: 5, d: c.sk && c.sk.fight > 25 ? '练了几手' : '喝水' })])(); }
   // 干活的位置：田在田里，铺子在门前，一处多人就错开
   workAt(c, l) { const b = this.g.bld[l.i], d = S.defOf(b), k = hash(c.lk.seed, 9), q = hash(c.lk.seed, 10); return d.lot === 'field' && d.s && d.s.crop ? [l.cx + (k - .5) * 2.2, l.cy + (q - .5) * 2.2] : [l.fx + (k - .5) * 1.8, l.fy + (q - .5) * 1.8]; }
   // 找一个没人占的落脚点
@@ -37,7 +40,7 @@ export class Life {
     if (act.sleep) { a.hide = 1; a.doing = act.d2 || '回屋睡下了'; } if (act.to) { const b = e.actors.get(act.to); if (b) this.face(a, b); }
     if (act.clip && !a.hide) a.play(act.clip); a.em = a.hide ? null : act.em || null; await e.wait(act.t || 4); if (a.lk !== tk) return; a.em = null; a.busy = 0; if (act.clip && !a.hide && !['idle', 'sit', 'meditate', 'lie', 'read', 'sleep'].includes(act.clip)) a.play('idle'); }
   // 眼下该做什么
-  pick(a, c) { if (a.next) { const n = a.next; a.next = null; return n; }
+  pick(a, c) { if (a.next) { const n = a.next; a.next = null; return n; } if (this.W.wayC) return this.wayPick(a, c);
     const g = this.g, p = g.p, me = c.id === 'me', kid = c.age < 13, old = c.age > 62, tr = (t) => c.tr.includes(t), l = this.lot(c), night = p > NIGHT + .02 || p < .07, noon = p > .45 && p < .55, dusk = p > .62 && !night, home = this.home(c), near = l ? [l.fx, l.fy] : null;
     if (night) { if (me) return R() < .5 ? { at: LAMP, clip: c.realm > 0 ? 'meditate' : 'sit', t: 9 } : { at: jit(LAMP, 1.4), clip: 'read', t: 8 };
       if (a.hide) return { t: 7 };

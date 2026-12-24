@@ -103,6 +103,6 @@ const cmds = rest.join(' ').split(/[;；]/).map((s) => s.trim()).filter(Boolean)
 for (const line of cmds.length ? cmds : ['look']) { const [c, ...a] = line.split(/\s+/);
   if (c === 'new') { globalThis.__ORG = a[1]; st = { g: st && st.g && st.g.book ? (() => { const g0 = st.g, bio = g0.bio || PR.bioLocal(g0, g0.dying === 1 ? '' : g0.dying || '自己了结'), g1 = S.rebirth(g0), L = g1.book.lives.at(-1); if (L) L.bio = bio; return g1; })() : S.newGame(), pend: null, ai: Number(a[0]) || 0, aiN: 0 }; st.g.opened = 1; say('　　无名药园。一世一个人，一世一部书。'); stage(st.g, PR.opening(st.g)); continue; }
   if (!st) { say('还没有存档：先用 new'); break; }
-  if (c === 'go') await go(st.g); else if (c === 'pick') { if (!st.pend) say('眼下没有要选的'); else pick(st.g, Number(a[0])); } else if (st.pend && !['look', 'people', 'who', 'self', 'bag', 'log'].includes(c)) { say('（戏演到一半，先 pick）'); choices(st.g); } else cmd(st.g, c, a);
+  if (st.g.way && ['lots', 'build', 'up', 'assign', 'works', 'work'].includes(c)) say('人在路上，没有产业可管。'); else if (c === 'go') await go(st.g); else if (c === 'pick') { if (!st.pend) say('眼下没有要选的'); else pick(st.g, Number(a[0])); } else if (st.pend && !['look', 'people', 'who', 'self', 'bag', 'log'].includes(c)) { say('（戏演到一半，先 pick）'); choices(st.g); } else cmd(st.g, c, a);
   if (st.needOpen) { st.needOpen = 0; const op = PR.opening(st.g), W = (op.play.find((b, i) => i >= 2 && b[0] === 'nar') || [])[1]; stage(st.g, op); } }
 if (st) save(); console.log(out.join('\n'));
