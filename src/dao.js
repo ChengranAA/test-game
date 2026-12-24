@@ -4,7 +4,7 @@ const nar = (t) => ['nar', t], say = (id, t, m) => ['say', id, t, m || '平'];
 const canCult = (c) => !!(c.realm > 0 || (c.p && c.p.root > 0 && !c.p.rootHid));
 export const isDao = (g) => { const me = g.chars.me; return canCult(me) && me.realm >= 1; };
 export const rootKnown = (g) => { const me = g.chars.me; return !!(me.realm > 0 || (me.p && (me.p.rootSeen || (me.p.root > 0 && !me.p.rootHid))) || !['fan', 'lu'].includes(g.org)); };
-const RATE = 10, toS = (n) => Math.sign(n) * Math.max(1, Math.round(Math.abs(n) / RATE));
+const RATE = 30, toS = (n) => Math.sign(n) * Math.max(1, Math.round(Math.abs(n) / RATE));
 // —— 钱：把一场戏里的铜钱换成灵石 ——
 const fxC = (fx) => { if (!fx || typeof fx !== 'object') return fx; const o = { ...fx }; if (typeof o.coin === 'number' && o.coin && Math.abs(o.coin) < RATE) { o.coin = Math.sign(o.coin) * RATE; } if (o.fight && typeof o.fight === 'object') { o.fight = { ...o.fight }; for (const k of ['win', 'lose', 'draw']) if (o.fight[k]) o.fight[k] = fxC(o.fight[k]); } return o; };
 const txt = (s) => typeof s !== 'string' ? s : s.replace(/(\d+)\s*文/g, (_, n) => `${Math.max(1, Math.round(n / RATE))} 块灵石`).replace(/铜钱|铜板|碎银子|碎银|银子|银钱/g, '灵石').replace(/几文钱/g, '几块灵石').replace(/一文不剩/g, '一块灵石不剩');
@@ -15,15 +15,15 @@ export const costOf = (g, c) => { const k = c.cost || (!c.free && c.fx && c.fx.c
 // —— 测灵 ——
 export function rootTick(g) { const me = g.chars.me; if (!['fan', 'lu'].includes(g.org) || me.realm > 0 || !me.p || me.p.rootSeen || g.duel || g.trib || g.run) return; if ((g.arcs || []).some((a) => a.k === 'root')) return; if (g.day < (g.rootAsk || 0)) return; if ((me.sk.fight || 0) < 22 && g.day < 48) return; (g.arcs = g.arcs || []).push({ k: 'root', a: null, b: null, st: 0, due: g.day + 2 + (g.day % 5), v: null }); }
 const WXC = { 金: '白', 木: '青', 水: '黑', 火: '红', 土: '黄' };
-export function rootScene(g, a, r) { const me = g.chars.me, n = (me.p && me.p.root) || 0, wx = (me.p && me.p.wx) || '', old = me.age >= 30, again = !!g.rootAsk, way = !!g.way;
+export function rootScene(g, a, r) { const me = g.chars.me, n = (me.p && me.p.root) || 0, wx = (me.p && me.p.wx) || '', old = me.age >= 30, again = !!g.rootAsk, wu = (me.sk.fight || 0) >= 20, way = !!g.way;
   const cols = [...wx].map((k) => WXC[k]).filter(Boolean), lit = n >= 5 ? `石头亮了。只有一种颜色，${cols[0] || '白'}的，亮得你睁不开眼。` : n >= 3 ? `石头亮了。${cols.slice(0, 3).join('、')}，${cols.length > 2 ? '三' : '两'}种颜色缠在一处，不算亮，可是稳。` : `石头亮了。很暗，${['', '一', '两', '三', '四', '五'][cols.length] || '几'}种颜色搅成一团，像一碗没搅匀的浆。`;
-  const verdict = n >= 5 ? '……天灵根。我走了四十年，头一回见。你这些年的拳，是拿一把剑在砍柴。' : n >= 3 ? '有灵根，不坏。寻常宗门肯收。往后的路，同你从前想的不是一条了。' : '有是有。杂得很，叫伪灵根。宗门不要，可也不是不能修：慢，苦，十个里头九个停在炼气。你自己掂量。';
+  const verdict = n >= 5 ? '……天灵根。我走了四十年，头一回见。' + (wu ? '你这些年的拳，是拿一把剑在砍柴。' : '你这些年，是拿一把剑在砍柴。') : n >= 3 ? '有灵根，不坏。寻常宗门肯收。往后的路，同你从前想的不是一条了。' : '有是有。杂得很，叫伪灵根。宗门不要，可也不是不能修：慢，苦，十个里头九个停在炼气。你自己掂量。';
   const yes = n > 0 ? [['act', 'me', 'point'], ['wait', .5], ['fx', 'ring', 'me'], ['slow', 1.2], ['flash'], nar(lit), ['act', 'n1', 'think'], say('n1', verdict, n >= 5 ? '惊' : '平'), ...(old ? [say('n1', '晚了些。晚了二三十年。不过晚，不等于不成。')] : []), nar('他留下一句口诀的头两行，说剩下的要你自己去寻。人走出去很远，你还站着，看自己那只手。')]
-    : [['act', 'me', 'point'], ['wait', 1.2], nar('石头没有亮。'), ['wait', .8], nar('你等了一会儿。它还是没有亮。'), ['act', 'n1', 'bow'], say('n1', '接着练吧。凡人里头，你走得到头。这不是客气话。'), nar('他把石头收回袖里，走了。你把方才那趟拳，从头又打了一遍。')];
+    : [['act', 'me', 'point'], ['wait', 1.2], nar('石头没有亮。'), ['wait', .8], nar('你等了一会儿。它还是没有亮。'), ['act', 'n1', 'bow'], say('n1', wu ? '接着练吧。凡人里头，你走得到头。这不是客气话。' : '没有。也好。没有的人，睡得着。'), nar(wu ? '他把石头收回袖里，走了。你把方才那趟拳，从头又打了一遍。' : '他把石头收回袖里，走了。你低头，接着做手上的活。')];
   return { t: '测灵', at: way ? 'road' : 'yard', sky: '黄昏', cast: [{ id: 'n1', job: '过路的修士', age: 55, f: 0, pos: 'IN' }], note: '有人看你练拳', place: way ? '道旁' : '院里',
-    play: [['act', 'me', 'kick'], ['act', 'me', 'palm'], nar('你在练一趟走了千百遍的拳。收势的时候，发现有个人站在那里，不知道看了多久。'), ['move', 'n1', 'R', 'walk'], say('n1', again ? '又是你。拳比上回沉了。' : '拳是好拳。可惜是拳。'), ['act', 'n1', 'give'], nar('他从袖里摸出一块灰扑扑的石头，托在掌上。'), say('n1', '手放上来。不疼。亮了，你这些年的拳就算白练；不亮，你接着练。')],
+    play: [...(wu ? [['act', 'me', 'kick'], ['act', 'me', 'palm'], nar('你在练一趟走了千百遍的拳。收势的时候，发现有个人站在那里，不知道看了多久。')] : [['act', 'me', 'think'], nar('你在做手上的活计。抬头的时候，发现有个人站在那里，不知道看了多久。')]), ['move', 'n1', 'R', 'walk'], say('n1', again ? (wu ? '又是你。拳比上回沉了。' : '又是你。') : wu ? '拳是好拳。可惜是拳。' : '你干活的时候，气是匀的。寻常人不这样。'), ['act', 'n1', 'give'], nar('他从袖里摸出一块灰扑扑的石头，托在掌上。'), say('n1', wu ? '手放上来。不疼。亮了，你这些年的拳就算白练；不亮，你接着练。' : '手放上来。不疼。亮了，你往后的日子就不是这样过了；不亮，你当我没来过。')],
     ch: [{ t: '把手放上去', free: 1, fx: { rootSee: 1, big: 1, mood: n > 0 ? 8 : -5, ...(n > 0 ? { th: ['那个测灵的人只留了口诀的头两行，剩下的要自己去寻'] } : {}) }, play: yes },
-      { t: '不放。练拳的人，不问这个', free: 1, fx: { rootAsk: 1, big: 1, mood: 1 }, play: [['act', 'me', 'refuse'], say('n1', '也好。不知道，就还有个念想。'), nar('他把石头收了。走的时候说，明年这个时候，他还从这里过。')] },
+      { t: wu ? '不放。练拳的人，不问这个' : '不放。知道了又怎样', free: 1, fx: { rootAsk: 1, big: 1, mood: 1 }, play: [['act', 'me', 'refuse'], say('n1', '也好。不知道，就还有个念想。'), nar('他把石头收了。走的时候说，明年这个时候，他还从这里过。')] },
       { t: '先问他：亮了又怎样', free: 1, fx: { rootAsk: 1, big: 1, lore: '有灵根的人能修行，寿数比凡人长；修士用的钱叫灵石，凡人的银子在他们那里买不到东西' }, play: [say('n1', '亮了，你能活两百岁，五百岁，往上还有。也可能明年就死在一处没人知道的山沟里。'), say('n1', '还有，往后你攒的银子都没用了。我们那边，只认灵石。'), nar('你想了很久。他没有催，天黑了，他说改日再来。')] }] }; }
 // —— 入坊市：头一回知道银子没用 ——
 export function daoScene(g, a, r) { const c = Math.floor(g.coin);

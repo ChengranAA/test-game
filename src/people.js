@@ -38,7 +38,7 @@ export function flesh(c, base = 'song', day = 1) {
   return c.p;
 }
 export const rootOf = (c) => ROOTS[c.p ? c.p.root : 3];
-export const rootName = (c) => c.p && c.p.root ? `${c.p.wx}${ROOTS[c.p.root].n}` : '凡骨';
+export const rootName = (c) => c.p && (c.p.rootHid || c.p.rootUnk) ? '不曾测过' : c.p && c.p.root ? `${c.p.wx}${ROOTS[c.p.root].n}` : '凡骨';
 // 年岁的叫法
 export const ageName = (a, f) => a < 1 ? '襁褓' : a < 7 ? '垂髫' : a < 13 ? '总角' : a < 15 ? (f ? '豆蔻' : '舞勺') : a < 20 ? (f ? '及笄' : '束发') : a < 24 ? (f ? '花信' : '弱冠') : a < 30 ? '盛年' : a < 40 ? '而立' : a < 50 ? '不惑' : a < 60 ? '知命' : a < 70 ? '花甲' : a < 80 ? '古稀' : a < 90 ? '耄耋' : a < 100 ? '鲐背' : '期颐';
 const NUM = '大二三四五六七八九十'.split('');
