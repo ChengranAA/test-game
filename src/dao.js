@@ -6,12 +6,12 @@ export const isDao = (g) => { const me = g.chars.me; return canCult(me) && me.re
 export const rootKnown = (g) => { const me = g.chars.me; return !!(me.realm > 0 || (me.p && (me.p.rootSeen || (me.p.root > 0 && !me.p.rootHid))) || !['fan', 'lu'].includes(g.org)); };
 const RATE = 10, toS = (n) => Math.sign(n) * Math.max(1, Math.round(Math.abs(n) / RATE));
 // —— 钱：把一场戏里的铜钱换成灵石 ——
-const fxC = (fx) => { if (!fx || typeof fx !== 'object') return fx; const o = { ...fx }; if (typeof o.coin === 'number' && o.coin) { o.stone = (o.stone || 0) + toS(o.coin); delete o.coin; } if (o.fight && typeof o.fight === 'object') { o.fight = { ...o.fight }; for (const k of ['win', 'lose', 'draw']) if (o.fight[k]) o.fight[k] = fxC(o.fight[k]); } return o; };
+const fxC = (fx) => { if (!fx || typeof fx !== 'object') return fx; const o = { ...fx }; if (typeof o.coin === 'number' && o.coin && Math.abs(o.coin) < RATE) { o.coin = Math.sign(o.coin) * RATE; } if (o.fight && typeof o.fight === 'object') { o.fight = { ...o.fight }; for (const k of ['win', 'lose', 'draw']) if (o.fight[k]) o.fight[k] = fxC(o.fight[k]); } return o; };
 const txt = (s) => typeof s !== 'string' ? s : s.replace(/(\d+)\s*文/g, (_, n) => `${Math.max(1, Math.round(n / RATE))} 块灵石`).replace(/铜钱|铜板|碎银子|碎银|银子|银钱/g, '灵石').replace(/几文钱/g, '几块灵石').replace(/一文不剩/g, '一块灵石不剩');
 const beatC = (b) => !Array.isArray(b) ? b : b[0] === 'nar' ? ['nar', txt(b[1]), ...b.slice(2)] : b[0] === 'say' ? ['say', b[1], txt(b[2]), ...b.slice(3)] : b[0] === 'both' ? ['both', ...b.slice(1).map(beatC)] : b;
-export function convert(g, sc) { if (!sc || sc.daoC || !isDao(g)) return sc; return { ...sc, daoC: 1, note: txt(sc.note), play: (sc.play || []).map(beatC), ch: (sc.ch || []).map((c) => { if (!c) return c; const o = { ...c, t: txt(c.t), om: txt(c.om), play: (c.play || []).map(beatC), fx: fxC(c.fx) }; if (c.cost) { o.costS = Math.max(1, Math.round(c.cost / RATE)); delete o.cost; } for (const k of ['win', 'lose']) if (Array.isArray(c[k])) o[k] = c[k].map(beatC); for (const k of ['fxw', 'fxl']) if (c[k]) o[k] = fxC(c[k]); return o; }) }; }
+export function convert(g, sc) { if (!sc || sc.daoC || !isDao(g)) return sc; return { ...sc, daoC: 1, note: txt(sc.note), play: (sc.play || []).map(beatC), ch: (sc.ch || []).map((c) => { if (!c) return c; const o = { ...c, t: txt(c.t), om: txt(c.om), play: (c.play || []).map(beatC), fx: fxC(c.fx) }; if (c.cost) { o.costS = Math.max(1, Math.round(c.cost / RATE)); } for (const k of ['win', 'lose']) if (Array.isArray(c[k])) o[k] = c[k].map(beatC); for (const k of ['fxw', 'fxl']) if (c[k]) o[k] = fxC(c[k]); return o; }) }; }
 // 一个选项要花多少：{ n 数目, unit 单位, no 付不起 }
-export const costOf = (g, c) => { const s = c.costS || (!c.free && c.fx && c.fx.stone < 0 && !c.fx.big ? -c.fx.stone : 0); if (s) return { n: Math.round(s), unit: '灵石', no: s > g.stone }; const k = c.cost || (!c.free && c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); return { n: Math.round(k), unit: '文', no: k > g.coin }; };
+export const costOf = (g, c) => { const k = c.cost || (!c.free && c.fx && c.fx.coin < 0 ? -c.fx.coin : 0); if (g.daoM) { const s = k ? Math.max(1, Math.round(k / RATE)) : 0; return { n: s, unit: '灵石', no: k > g.coin }; } return { n: Math.round(k), unit: '文', no: k > g.coin }; };
 // —— 测灵 ——
 export function rootTick(g) { const me = g.chars.me; if (!['fan', 'lu'].includes(g.org) || me.realm > 0 || !me.p || me.p.rootSeen || g.duel || g.trib || g.run) return; if ((g.arcs || []).some((a) => a.k === 'root')) return; if (g.day < (g.rootAsk || 0)) return; if ((me.sk.fight || 0) < 22 && g.day < 48) return; (g.arcs = g.arcs || []).push({ k: 'root', a: null, b: null, st: 0, due: g.day + 2 + (g.day % 5), v: null }); }
 const WXC = { 金: '白', 木: '青', 水: '黑', 火: '红', 土: '黄' };
@@ -32,3 +32,12 @@ export function daoScene(g, a, r) { const c = Math.floor(g.coin);
     ch: [{ t: '问她，灵石从哪里来', free: 1, fx: { daoIn: 1, big: 1, stone: 1, lore: '灵石出在灵脉上的矿里；散修靠采药、猎妖兽、替人跑腿去挣' }, play: [say('n1', '矿里挖的。你挖不着，矿都有主。'), say('n1', '没根脚的，三条路：采药，打妖兽，替人卖命。都拿命换。'), nar('她看你一眼，从摊子底下摸出一块指甲大的碎灵石，推过来。说是头一回的规矩，算她赊的。')] },
       { t: '替她看半个月摊子', free: 1, fx: { daoIn: 1, big: 1, stone: 4, skip: 12, rep: 1 }, play: [['act', 'me', 'bow'], nar('半个月里你认全了摊上每一样东西的名字，也认得了哪些人的灵石是干净的。'), nar('走的时候她数了四块给你。你把它们同银子分开放。')] },
       { t: '把银子收好，只看不买', free: 1, fx: { daoIn: 1, big: 1, mood: -1 }, play: [['act', 'me', 'think'], nar('你从街头走到街尾。每一样东西都有价，没有一样你买得起。'), nar('出了街口，那袋银子还是那么沉。你头一回觉得它轻。')] }] }; }
+
+// —— 一本账两样钱 ——
+// 入了道，整本账记的是灵石：产业的进项、工钱、货栈、探地的花销，凡是修士经手的都是。
+// 账上别处仍读写 g.coin（十文折一块），这里把它接到 g.stone 上；凡人时攒的银子另存在 g.silver，修士那里花不出去。
+export function wire(g) { const d = Object.getOwnPropertyDescriptor(g, 'coin'); if (d && d.get) return g; const v = d ? d.value : 0; delete g.coin; if (g._c == null) g._c = g.daoM ? (g.silver || 0) : (Number(v) || 0);
+  Object.defineProperty(g, 'coin', { enumerable: true, configurable: true, get() { return this.daoM ? (this.stone || 0) * RATE : this._c; }, set(x) { x = Number(x) || 0; if (this.daoM) this.stone = Math.max(0, x / RATE); else this._c = x; } }); return g; }
+export function moneySync(g) { wire(g); const dao = isDao(g); if (dao && !g.daoM) { const fresh = g.day <= 2; g.silver = fresh ? 0 : Math.floor(g._c); if (fresh) g.stone = (g.stone || 0) + g._c / RATE; g._c = 0; g.daoM = 1; } else if (!dao && g.daoM) { g.daoM = 0; g._c = g.silver || 0; g.silver = 0; } return g; }
+export const money = (g, n) => g.daoM ? `${Math.max(n ? 1 : 0, Math.round(n / RATE))} 灵石` : `${Math.round(n)} 文`;
+export const moneyTxt = (g, s) => g && g.daoM ? txt(s) : s;
