@@ -203,5 +203,5 @@ const ROLE = {
     (g, r) => S3('度牒', 'road', '昼', [G('n1', '差役', { age: 33, pos: 'C' })], [['move', 'n1', 'C', 'walk'], say('n1', '查度牒。出家人，拿出来看看。'), ['nar', '你那一张，上头的印是前一任官盖的。']],
     [{ t: '递上去，由他看', fx: r() < .6 ? { rep: 1 } : { coin: -20, mood: -3 }, play: [['act', 'me', 'hold'], ['nar', '他把那张纸对着日头照了照。']] }, { t: '塞二十文', cost: 20, fx: { coin: -20 }, play: [['act', 'me', 'throw'], say('n1', '师父慈悲。', '笑')] }, { t: '当场念一段给他听', fx: { mood: 4, rep: 2 }, play: [['act', 'me', 'meditate'], ['nar', '你念得很慢。念到第三页，他摆摆手走了。']] }], '差役来查度牒')],
 };
-export const MORE3 = { role(g, c, r) { const L = ROLE[clsOf(g.chars.me.job)] || ROLE[clsOf(g.title)] || ROLE.江湖, n = ((g.seen || {}).role || { n: 0 }).n; return L[n % L.length](g, r); } };
+export const MORE3 = { role(g, c, r) { if (g.tier >= 2) return null; const L = ROLE[clsOf(g.chars.me.job)] || ROLE[clsOf(g.title)] || ROLE.江湖, n = ((g.seen || {}).role || { n: 0 }).n; return L[n % L.length](g, r); } };
 ARCS2.confideNow = (g, a, r) => { const c = a.a && g.chars[a.a]; return c && c.st === 'here' ? MORE2.confide(g, c, r) : null; };

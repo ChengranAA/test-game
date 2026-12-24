@@ -44,7 +44,7 @@ export class World {
   }
   // 过一天的账。返回当天的消息，以及“有没有值得停下来看的事”
   dayCore() { const g = this.g, k = Math.min(HERBS.length - 1, (Math.random() * (2 + g.tier * 2)) | 0); g.bag[k] += 2; g.coin += S.stipend(g);
-    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 2) { g.raidCd = g.day + 100; this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
+    const out = S.daily(g); let stop = 0; if (g.raid && g.day > g.raid.day + 6) { g.raidCd = g.day + 100; this.raid(); stop = 1; } if (S.canCult(g.chars.me) && g.chars.me.xp >= REALMS[g.chars.me.realm].xp && !this.told) { this.told = 1; out.push({ text: '修为已满，可以试着突破了', tone: 'good' }); stop = 1; }
     if (g.day >= (g.nextEv || 2) || arcDue(g)) { g.nextEv = g.day + gap(g); this.due = 1; } return { out, stop: stop || !!g.dying || !!this.due || out.some((m) => m.tone === 'bad') }; }
   newDay() { const g = this.g, s0 = S.season(g), { out } = this.dayCore(); for (const m of out.slice(0, 3)) this.ui.toast(m.text, m.tone === 'bad'); for (const m of (g.learnt || []).slice(0, 1)) this.ui.toast(m.t); if (m0(out)) A.play('coin');
     if (S.season(g) !== s0) this.turn(); else this.sync(); if (g.dying) return this.last(); saveGame(g); saveBook(g.book); this.hud(); }
@@ -154,7 +154,7 @@ export class World {
     ...(S.hasB(g, 'dan') ? PILLS.map((p, i) => ({ p, i })).filter((x) => x.p.tier <= g.tier + 1).map((x) => this.row('#e0a83a', `炼 ${x.p.n}`, `${x.p.d}。要${x.p.need.map((k) => HERBS[k].n).join('、')}`, '开炉', () => { const q = RM.brewNow(g, x.i); this.ui.toast(q.t, !q.ok); re(); }, !S.canBrew(g, x.i))) : [this.note('建了丹房，就能在这里亲手开炉。')])]); }
   // —— 舆图：买地、招抚、攻打、镇守、走商、打点 ——
   map() { const g = this.g, L = RM.regions(g), re = (t, bad) => { if (t) this.ui.toast(t, bad); this.sync(); this.hud(); this.map(); };
-    this.ui.sheet('舆图', [this.note(RM.tierNeed(g)), this.note(`出得了门的人手，战力 ${RM.host(g)}。名望 ${Math.floor(g.rep)}。`),
+    this.ui.sheet('舆图', [this.note(RM.tierNeed(g)), this.note(`出得了门的人手，战力 ${RM.host(g)}。名望 ${Math.floor(g.rep)}。`), ...(g.upkeep ? [this.note(`养着这些地方，每日要 ${g.upkeep} 文（驻守、打点、修路）。地方占得越多，每一处越贵。`)] : []),
       ...L.map((x) => this.row(x.mine ? '#7fae6a' : x.fac ? (x.fac.col || '#888') : '#8a8a8a', `${x.n}${x.mine ? '　你的' : ''}`, x.mine ? `${x.boss ? x.boss.name + '镇守' : '没人镇守，只收五成'}，每日进 ${x.yield} 文${x.cara ? '　商队在路上' : ''}` : `${x.fac ? x.fac.n + '（' + RM.attWord(x.fac) + '）' : '无主'}　守备 ${x.guard}　富庶 ${x.rich}${x.reach ? '' : '　隔着别人的地界'}${x.cara ? '　商队在路上' : ''}`, '', () => this.region(x.id))),
       this.note('各家势力：'), ...g.facs.map((f) => this.row(f.col || '#888', `${f.n}　${RM.attWord(f)}`, `${f.kind}，当家的是${f.lead}`, '打点 100 文', () => { const q = RM.court(g, f.id, 100); re(!q ? '钱不够' : q.wait ? `${f.n}刚收过你的礼，过 ${q.wait} 日再去` : `打点了${f.n}，眼下是「${RM.attWord(f)}」，比先前松动了些`, !q || !!q.wait); }, g.coin < 100))]); }
   region(id) { const g = this.g, x = RM.regions(g).find((q) => q.id === id), back = (q) => { this.ui.toast(q.t, !q.ok); this.sync(); this.hud(); this.map(); }, H = S.here(g).filter((c) => c.age >= 14), who = (title, fn) => this.ui.sheet(title, H.length ? H.map((c) => this.row(mini(S.look(c)), c.name, `${c.job}　武力 ${Math.round(c.sk.fight)} 经营 ${Math.round(c.sk.trade)} 谋略 ${Math.round(c.sk.scheme)}`, '', () => fn(c))) : [this.note('身边没有能出门的人。')]);
@@ -162,7 +162,7 @@ export class World {
       ...(x.mine ? [this.row('#7fae6a', '派人镇守', '有人镇守，收成多些；谋略高的更好', '', () => who('派谁去镇守？', (c) => { RM.guard(g, id, c.id); back({ ok: 1, t: `${c.name}去镇守${x.n}` }); }))] : x.reach ? [
         this.row('#c9a24e', '买下来', x.fac && x.fac.att < 10 ? `${x.fac.n}不肯卖，先打点` : '一纸地契，不伤和气', `${RM.buyCost(g, id)} 文`, () => back(RM.take(g, id, 'buy')), g.coin < RM.buyCost(g, id) || (x.fac && x.fac.att < 10)),
         this.row('#8fb2c4', '招抚', x.fac && x.fac.att < 30 ? '交情不到，说不动' : '靠名望让乡老推你做主', `名望 ${RM.talkNeed(g, id)}`, () => back(RM.take(g, id, 'talk')), g.rep < RM.talkNeed(g, id) || (x.fac && x.fac.att < 30)),
-        this.row('#a86a6a', '打下来', `出征人手 ${RM.host(g)}（你和能打的门客合起来），对方守备 ${x.guard}。要 ${RM.warCost(g, id).coin} 文、${RM.warCost(g, id).food} 粮；回来要歇半年。输了带伤，赢了结仇，打下来还得派人守`, '', () => back(RM.take(g, id, 'fight')))] : []),
+        this.row('#a86a6a', '打下来', `出征人手 ${RM.host(g)}（你和能打的门客合起来），对方守备 ${x.guard}。要 ${RM.warCost(g, id).coin} 文、${RM.warCost(g, id).food} 粮；到了地方再定怎么打。回来要歇半年。输了带伤，赢了结仇，打下来还得派人守`, '', () => back(RM.take(g, id, 'fight')))] : []),
       this.row('#b08a5a', '派商队', x.cara ? '那一队还没回来' : `约 ${RM.caraDays(id)} 日来回。越远越富的地方赚得越多，也越险`, '', () => who('派谁押货？', (c) => this.ui.sheet('带多少本钱？', [50, 150, 500, 1500].filter((v, i) => i === 0 || g.coin >= v).map((v) => this.row('#c9a24e', `${v} 文`, '', '', () => back(RM.caravan(g, id, c.id, v)), g.coin < v)))), !!x.cara)]); }
   // —— 宝物 ——
   gear() { const g = this.g, me = g.chars.me; this.ui.sheet(`宝物　${g.relics.length} 件`, [...g.relics.slice().reverse().map((t) => { const mine = me.relic === t.id, o = t.own && t.own !== 'me' && g.chars[t.own]; return this.row(icon(t), t.n + (mine ? '（你带着）' : o ? `（${o.name}带着）` : ''), `${I.treasureLine(t).split('｜').slice(1).join('　')}${t.d ? '　' + t.d : ''}`, t.known ? '' : '未鉴', () => this.one(t)); }), ...(g.relics.length ? [] : [this.note('一件也没有。炼器阁会出，奇遇里也会有。')])]); }
