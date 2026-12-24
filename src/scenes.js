@@ -60,6 +60,7 @@ export function townGen(home, seed) {
 const SLOT = [[4.5, 6.4], [4.6, 9.9], [4.6, 10.9], [4.5, 12.2], [6.6, 12.5], [10.2, 4.5], [9.6, 5], [13.7, 4.8], [14.9, 5.2], [14.3, 10.4], [13.2, 11.2], [14.8, 12.4], [13.4, 6.1], [4, 4.5], [14.8, 13.1], [5, 8.4], [12.3, 5.4], [11.4, 6.4]], LAMPS = [[8.1, 9.4], [12.9, 9.4], [8.1, 12.2], [12.9, 12.2], [14.4, 13.4], [5, 8.4]];
 const slab = (c, k = 1.5, weed = 0) => (x, y, X, Y, G) => { const a = Math.floor(x * k), b = Math.floor(y * k), fx = x * k - a, fy = y * k - b; if (weed && hash(a, b, 6) > 1 - weed) return grass(x, y, X, Y, G); return mul((a + b) & 1 ? c : mul(c, .94), (fx < .07 || fy < .07 ? .66 : .86 + .2 * hash(a, b)) * (.95 + .08 * hash(X, Y))); };
 const THEME = {
+  get jiao() { return THEME.shao; }, get lao() { return THEME.shao; },
   fan: { small: [['jar', 3], ['crate', 3], ['bush', 2], ['rock', 2], ['flower', 3], ['straw', 1]], n: [3, 6], big: [['none', 3], ['pond', 1], ['pen', 1]], north: [['none', 3], ['fence', 2]], west: [['none', 3], ['fence', 1]], east: .9, lamps: [0, 1], tint: [0x6f9a4c, 0], ground: ['grass', 'grass', 'yard'] },
   san: { small: [['rubble', 5], ['pillarB', 3], ['pine', 3], ['ash', 1], ['straw', 1], ['rock', 2], ['jar', 1]], n: [6, 10], big: [['shrine', 3], ['tomb', 1], ['none', 1]], north: [['none', 2], ['wallB', 2]], west: [['none', 3], ['wallB', 1]], east: .15, lamps: [0, 0], cutLamp: .7, cutPlant: .8, tint: [0x6a6238, .3], ground: ['ruin', 'ruin', 'weeds'] },
   wai: { small: [['crate', 4], ['jar', 3], ['flower', 2], ['stele', 1], ['bush', 1]], n: [4, 7], big: [['store', 2], ['pond', 1], ['none', 1]], north: [['fence', 4], ['wall', 1]], west: [['fence', 3], ['none', 1]], east: 1, lamps: [2, 5], tint: [0x6f9a4c, 0], ground: ['paved', 'paved', 'court'], stele: 1 },
@@ -93,7 +94,7 @@ function homeGen(home, seed) { const T = THEME[home] || THEME.fan; let k = 0; co
     if (gk === 'weeds') return noise(x * 1.6 + a0, y * 1.6, 4) > w0 + .1 ? dirt(X, Y, mixc(D, 0x5c5444, .5)) : grass(x, y, X, Y, GG);
     return tint[1] ? grass(x, y, X, Y, GG) : null; };
   return { cut, add, g }; }
-export const HOME_N = { san: '山脚的荒园', wai: '山下的药圃', shao: '山下的别院', zu: '族里的偏庄', mo: '荒村的旧屋' };
+export const HOME_N = { san: '山脚的荒园', wai: '山下的药圃', shao: '山下的别院', jiao: '山下的别府', lao: '山下的别府', zu: '族里的偏庄', mo: '荒村的旧屋' };
 export function world(season = 0, home = '', seed = 0) { const HM = seed ? homeGen(home, seed) : null, TW = townGen(home, seed), bv = (u) => TW.brook ? TW.brook.v0 + TW.brook.a * Math.sin(u / TW.brook.l + TW.brook.p) : -99;
   const G = [[0x6f9a4c, 0x7ca856, 0x8bb662], [0x5f9142, 0x6ca04a, 0x7bae55], [0x9a8a48, 0xb0964c, 0xc2a558], [0xc8d2da, 0xd8e0e6, 0xe8eef2]][season], D = season === 3 ? 0xb8b0a8 : 0xb59768, HG = season === 3 ? G : G.map((c) => mixc(c, 0x5f7a6a, .35)), objs = garden().objs.filter((o) => !['bamboo', 'tree', 'plum', 'bush', 'rock'].includes(o[0])).map((o) => o[0] === 'plant' && o[1] === 4.4 ? ['plant', 3, 11, ['银杏', 1]] : o);
   objs.push(['bush', 9.2, 13.7, [1]], ['rock', 13.4, 8.8, [1]], ['sign', 17.6, 15]);
