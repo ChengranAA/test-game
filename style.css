@@ -98,3 +98,4 @@ body:not(.play) #tools{display:none}
 #stage .choice:active,#stage .choice.picked{background:var(--paper);color:var(--ink)}#stage .choice.picked em{color:#7a5312}
 /* 系统黑体下的字重与字距 */
 #title h1{font-weight:600;letter-spacing:.2em;margin-right:-.2em}.bubble p,.nar,.note.bio{font-weight:400}.world .btns button.go,.sheet h2,.row b{font-weight:600}#sn{font-weight:600;font-size:18px}.nar{font-size:17px}.note.bio{font-size:15.5px}
+#oops{position:fixed;left:14px;right:14px;top:calc(60px + var(--st));z-index:9999;padding:14px;background:#a8382f;color:#fff;font-size:14px;line-height:1.6;word-break:break-all}

@@ -2,7 +2,12 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><title>无名药园</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<script>
+// 载入失败多半是手机里存着旧版页面：带个新网址自动重开一次；再失败就把原因写在屏幕上
+(function () { function bad(m) { var k = 'yy_retry', t = Number(sessionStorage.getItem(k) || 0); if (Date.now() - t > 60000) { sessionStorage.setItem(k, Date.now()); location.replace(location.pathname + '?r=' + Date.now() + location.hash); return; } var d = document.getElementById('oops') || document.body.appendChild(document.createElement('div')); d.id = 'oops'; d.textContent = '载入出错：' + m + '（截图发给作者；存档还在）'; }
+  addEventListener('error', function (e) { var t = e.target; if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) bad(t.src || t.href); }, true);
+  addEventListener('unhandledrejection', function (e) { var m = String(e.reason && e.reason.message || e.reason); if (/module|import|Importing/i.test(m)) bad(m); }); })();
+</script><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
 <body><main id="app">
 <canvas id="cv"></canvas>
 <div id="hud"><div class="top"><b id="sn"></b><div class="when"><span id="day"></span><div class="track"><i id="sun"></i></div></div><div class="coin"><i></i><b id="coin">0</b> 文</div></div><p id="goal"></p></div>

@@ -22,7 +22,13 @@ jobs:
       - name: 语法检查
         run: for f in src/*.js; do node --check "$f"; done
       - name: 只取网页要用的文件
-        run: mkdir public && cp -r index.html style.css src public/
+        # 每版的文件放进自己的目录，手机不会把新旧两版混着用
+        run: |
+          V="v/${GITHUB_SHA::8}"
+          mkdir -p "public/$V"
+          cp -r style.css src "public/$V/"
+          sed -e "s#href=\"style.css\"#href=\"$V/style.css\"#" -e "s#src=\"src/main.js\"#src=\"$V/src/main.js\"#" index.html > public/index.html
+          grep -q "$V/src/main.js" public/index.html && grep -q "$V/style.css" public/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
